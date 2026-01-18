@@ -32,6 +32,7 @@ class PortkeyRecord:
     risk_level: str
     is_successful: bool
     finish_reason: str
+    original_response: str = ""
 
 
 @dataclass 
@@ -47,6 +48,7 @@ class OptimizationCandidate:
     latency_rating: str
     privacy_score: int
     risk_level: str
+    original_response: str = ""
     optimization_reasons: List[str] = field(default_factory=list)
 
 
@@ -93,7 +95,8 @@ def parse_portkey_records(data: Dict) -> List[PortkeyRecord]:
             privacy_score=gov_data.get("data_privacy", {}).get("privacy_score", 5),
             risk_level=gov_data.get("risk_level", {}).get("level", "none"),
             is_successful=perf_data.get("reliability", {}).get("is_successful", False),
-            finish_reason=quality_data.get("accuracy", {}).get("finish_reason", "unknown")
+            finish_reason=quality_data.get("accuracy", {}).get("finish_reason", "unknown"),
+            original_response=request_summary.get("original_response", "")
         ))
     
     return records
@@ -157,6 +160,7 @@ def get_optimization_candidates(records: List[PortkeyRecord]) -> List[Optimizati
             latency_rating=record.latency_rating,
             privacy_score=record.privacy_score,
             risk_level=record.risk_level,
+            original_response=record.original_response,
             optimization_reasons=reasons
         ))
     

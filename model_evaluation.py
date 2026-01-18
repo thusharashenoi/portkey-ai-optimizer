@@ -411,7 +411,8 @@ def evaluate_single_record(record: dict, global_stats: dict = None) -> dict:
         "provider": provider,
         "request_summary": {
             "full_prompt": record.get("request", {}).get("messages", [{}])[-1].get("content", "") if record.get("request", {}).get("messages") else None,
-            "prompt_preview": (record.get("request", {}).get("messages", [{}])[-1].get("content", "")[:100] + "...") if record.get("request", {}).get("messages") and len(record.get("request", {}).get("messages", [{}])[-1].get("content", "")) > 100 else record.get("request", {}).get("messages", [{}])[-1].get("content", "") if record.get("request", {}).get("messages") else None,
+            "prompt_preview": record.get("request", {}).get("messages", [{}])[-1].get("content", "")[:100] + "..." if record.get("request", {}).get("messages") else None,
+            "original_response": response_content,
             "max_tokens_requested": record.get("request", {}).get("max_tokens") or record.get("request", {}).get("MAX_TOKENS"),
         },
         "evaluation": {

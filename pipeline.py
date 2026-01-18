@@ -96,8 +96,14 @@ def run_hybrid_replay(input_file: str, output_file: str, candidate_models: list,
             "system_prompt": "You are a helpful assistant."
         }
         
+        # Use a rotating index to ensure all models are tested across the set of prompts
+        # even if max_models_per_prompt is low.
+        start_idx = i % len(candidate_models)
+        
         models_tried = 0
-        for model_tuple in candidate_models:
+        for offset in range(len(candidate_models)):
+            model_idx = (start_idx + offset) % len(candidate_models)
+            model_tuple = candidate_models[model_idx]
             model_name, provider = model_tuple
             
             # Skip if same as original
@@ -107,7 +113,11 @@ def run_hybrid_replay(input_file: str, output_file: str, candidate_models: list,
             if models_tried >= max_models_per_prompt:
                 break
             
-            result = replay_with_portkey(prompt_record, model_tuple)
+            result = replay_with_portkey(
+                prompt_record, 
+                model_tuple, 
+                original_response=candidate.original_response
+            )
             
             # Add context
             result["original_model"] = candidate.original_model
@@ -119,24 +129,24 @@ def run_hybrid_replay(input_file: str, output_file: str, candidate_models: list,
             
             # Score
             if not result.get("error"):
-                result["quality_score"] = 0.8
-                result["governance_score"] = 0.9 if provider in ["openai", "anthropic"] else 0.7
+                # Calculated quality score and reasoning are already in 'result' from replay_with_portkey
                 
                 # Calculate latency improvement
                 if result.get("latency_ms") and candidate.original_latency_ms:
                     improvement = ((candidate.original_latency_ms - result["latency_ms"]) / candidate.original_latency_ms) * 100
                     result["latency_improvement_percent"] = round(improvement, 1)
                 
-                # Compute 4D score
+                # Compute 4D score using dynamic quality_score
                 score = compute_multi_dimensional_score(
                     tokens_in=result.get("tokens_in") or 0,
                     tokens_out=result.get("tokens_out") or 0,
                     latency_ms=result.get("latency_ms") or 0,
-                    quality_score=result["quality_score"],
-                    governance_score=result["governance_score"],
+                    quality_score=result["quality_score"], # Dynamic score
+                    governance_score=result["governance_score"] if "governance_score" in result else 0.9 if provider in ["openai", "anthropic"] else 0.7,
                     cost_usd=result.get("cost")
                 )
                 result["overall_score"] = score.overall_score
+                result["governance_score"] = score.governance_score # Ensure it's in result for insights.py
             else:
                 result["quality_score"] = 0
                 result["governance_score"] = 0
@@ -210,10 +220,11 @@ Examples:
     parser.add_argument("--output", "-o", default="dashboard_insights.json", help="Output file for insights")
     parser.add_argument("--models", nargs="+", 
                         default=[
-                            "claude-sonnet-4-20250514:anthropic",
-                            "gpt-5.1:openai",
-                            "claude-haiku-4-5-20251001:anthropic",
-                            "gpt-4o-mini:openai"
+                            "gpt-4o:openai",
+                            "gpt-4o-mini:openai",
+                            "claude-3-5-sonnet-20240620:anthropic",
+                            "claude-3-haiku-20240307:anthropic",
+                            "gpt-3.5-turbo:openai"
                         ],
                         help="Alternative models to test (format: model:provider)")
     

@@ -1,0 +1,11 @@
+{
+    "version": 2,
+    "name": "portkey-optimizer",
+    "rewrites": [
+        {
+            "source": "/api/(.*)",
+            "destination": "/index.html"
+        }
+    ],
+    "cleanUrls": true
+}

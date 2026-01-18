@@ -47,6 +47,15 @@ async function runPipeline() {
     try {
         // Trigger pipeline API
         const response = await fetch('/api/run-pipeline');
+
+        // Handle static host (Netlify/Vercel) where API doesn't exist
+        // Netlify redirects /api/* to index.html (status 200)
+        // Vercel might return 404 or 501
+        const contentType = response.headers.get('content-type');
+        if (!response.ok || !contentType || !contentType.includes('application/json')) {
+            throw new Error('STATIC_HOST');
+        }
+
         const result = await response.json();
         console.log('Pipeline triggered:', result);
 
@@ -90,8 +99,13 @@ async function runPipeline() {
         btnText.textContent = 'Refresh Data';
         btn.disabled = false;
         btn.classList.remove('loading');
-        btn.classList.add('error');
-        setTimeout(() => btn.classList.remove('error'), 2000);
+
+        if (error.message === 'STATIC_HOST') {
+            alert('Environment Note: This dashboard is running on a static host (Netlify/Vercel). \n\nThe "Refresh Data" feature requires the background Python pipeline to fetch and process new logs. \n\nTo refresh data:\n1. Download/Clone the repository\n2. Run "python server.py" locally\n3. Access via http://localhost:8080');
+        } else {
+            btn.classList.add('error');
+            setTimeout(() => btn.classList.remove('error'), 2000);
+        }
     }
 }
 
@@ -738,10 +752,13 @@ function initParetoChart() {
 
         // Add alternative models from replay results
         altModels.forEach((altModel, index) => {
+            // Apply slight jitter for overlapping points (e.g., zero cost models)
+            const rawCost = altModel.avg_cost_per_1k || altModel.avg_cost_usd || 0.0001; // Avoid pure zero for log scale
+
             baseModelData.push({
                 id: altModel.model.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase(),
                 model: altModel.model,
-                cost: altModel.avg_cost_per_1k || altModel.avg_cost_usd || 0.005,
+                cost: rawCost,
                 quality: Math.round(altModel.avg_quality_score || 80),
                 performance: Math.min(95, 70 + Math.round((altModel.avg_latency_improvement_percent || 10) / 2)),
                 governance: Math.round(altModel.avg_governance_score || 70),
@@ -767,6 +784,19 @@ function initParetoChart() {
                     isOriginal: true
                 });
             }
+        });
+
+        // Resolve exact overlaps with jitter
+        const seen = new Set();
+        baseModelData.forEach(m => {
+            let key = `${m.cost}-${m.quality}`;
+            let jitter = 0;
+            while (seen.has(key)) {
+                jitter += 0.00005; // Tiny shift for log x-axis
+                m.cost += jitter;
+                key = `${m.cost}-${m.quality}`;
+            }
+            seen.add(key);
         });
     }
 
@@ -816,7 +846,33 @@ function renderParetoChart() {
         };
     });
 
-    // If chart exists, just update colors in place
+    // Calculate the Ideal Target point on the chart axes
+    // Note: Cost is log scale (0.0001 to 0.02), Quality is linear (60 to 100)
+    const logMin = Math.log10(0.0001);
+    const logMax = Math.log10(0.02);
+    const costWeight = sliderValues.cost / 100;
+    const qualityWeight = sliderValues.quality / 100;
+
+    // Ideal X: If cost priority is 100%, we want cost 0.0001 (logMin). If 0%, we accept 0.02 (logMax).
+    const idealLogX = logMax - (logMax - logMin) * costWeight;
+    const idealX = Math.pow(10, idealLogX);
+
+    // Ideal Y: If quality priority is 100%, target 100. If 0%, target 60.
+    const idealY = 60 + (40 * qualityWeight);
+
+    // Target Aura (Radar Pulse) dataset
+    const auraDataset = {
+        label: 'Target Aura',
+        data: [{ x: idealX, y: idealY }],
+        type: 'scatter',
+        pointRadius: 0, // Handled by plugin
+        order: -1 // Behind models
+    };
+
+    // Find the mathematically optimal model for specific highlighting
+    const optimalModel = models.reduce((prev, curr) => (curr.matchScore > prev.matchScore) ? curr : prev, models[0]);
+
+    // If chart exists, just update datasets in place
     if (charts.paretoChart) {
         const chart = charts.paretoChart;
 
@@ -824,21 +880,36 @@ function renderParetoChart() {
         const relevantModels = models.filter(m => m.isRelevant).sort((a, b) => a.cost - b.cost);
         chart.data.datasets[0].data = relevantModels.map(m => ({ x: m.cost, y: m.quality }));
 
-        // Update each model dataset colors
+        // Update Aura coordinates
+        chart.data.datasets[1].data = [{ x: idealX, y: idealY }];
+
+        // Update each model dataset scaling based on Match Score
         models.forEach((m, i) => {
-            const datasetIndex = i + 1; // +1 because frontier is at index 0
+            const datasetIndex = i + 2; // frontier is 0, aura is 1
             if (chart.data.datasets[datasetIndex]) {
+                const matchIntensity = m.matchScore / 100;
+
                 chart.data.datasets[datasetIndex].backgroundColor = m.displayColor;
                 chart.data.datasets[datasetIndex].borderColor = m.isRelevant ? m.color : '#9CA3AF';
-                chart.data.datasets[datasetIndex].borderWidth = m.isRelevant ? 2 : 1;
-                chart.data.datasets[datasetIndex].pointRadius = m.isRelevant ? 14 : 10;
-                // Update data point properties for labels
+
+                // Dynamic scaling based on match score
+                // Score 50: radius 10, Score 100: radius 22
+                chart.data.datasets[datasetIndex].pointRadius = 10 + (matchIntensity * 12);
+                chart.data.datasets[datasetIndex].borderWidth = m.isRelevant ? (1 + matchIntensity * 4) : 1;
+
                 chart.data.datasets[datasetIndex].data[0].isRelevant = m.isRelevant;
                 chart.data.datasets[datasetIndex].data[0].matchScore = m.matchScore;
+
+                // Pulse effect for the Absolute Optimal
+                if (m.model === optimalModel.model && m.matchScore > 50) {
+                    chart.data.datasets[datasetIndex].pointStyle = 'star';
+                } else {
+                    chart.data.datasets[datasetIndex].pointStyle = 'circle';
+                }
             }
         });
 
-        chart.update('none'); // 'none' mode = no animation for instant update
+        chart.update('none');
         return;
     }
 
@@ -857,9 +928,9 @@ function renderParetoChart() {
         }],
         backgroundColor: m.displayColor,
         borderColor: m.isRelevant ? m.color : '#9CA3AF',
-        borderWidth: m.isRelevant ? 2 : 1,
-        pointRadius: m.isRelevant ? 14 : 10,
-        pointHoverRadius: 16,
+        borderWidth: 2,
+        pointRadius: 14,
+        pointHoverRadius: 24,
         pointStyle: 'circle'
     }));
 
@@ -880,12 +951,12 @@ function renderParetoChart() {
     charts.paretoChart = new Chart(ctx, {
         type: 'scatter',
         data: {
-            datasets: [frontierDataset, ...modelDatasets]
+            datasets: [frontierDataset, auraDataset, ...modelDatasets]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            animation: false, // Disable animations
+            animation: false,
             plugins: {
                 legend: { display: false },
                 tooltip: {
@@ -895,7 +966,7 @@ function renderParetoChart() {
                     padding: 12,
                     cornerRadius: 8,
                     filter: function (tooltipItem) {
-                        return tooltipItem.dataset.label !== 'Pareto Frontier';
+                        return !['Pareto Frontier', 'Target Aura'].includes(tooltipItem.dataset.label);
                     },
                     callbacks: {
                         title: function (context) {
@@ -906,8 +977,6 @@ function renderParetoChart() {
                             return [
                                 `Cost: $${point.x.toFixed(4)}/100 tokens`,
                                 `Quality: ${point.y}`,
-                                `Performance: ${point.performance}`,
-                                `Governance: ${point.governance}`,
                                 `Match: ${point.matchScore.toFixed(0)}%`
                             ];
                         }
@@ -933,21 +1002,62 @@ function renderParetoChart() {
             }
         },
         plugins: [{
+            id: 'auraPlugin',
+            afterDraw: function (chart) {
+                const ctx = chart.ctx;
+                const auraDataset = chart.data.datasets[1];
+                if (!auraDataset || auraDataset.label !== 'Target Aura') return;
+
+                const meta = chart.getDatasetMeta(1);
+                const element = meta.data[0];
+                if (!element) return;
+
+                const x = element.x;
+                const y = element.y;
+                const time = Date.now() / 1000;
+
+                // Draw pulsating rings
+                for (let i = 0; i < 3; i++) {
+                    const pulse = (time + i * 0.5) % 1.5;
+                    const radius = pulse * 40;
+                    const opacity = 1 - (pulse / 1.5);
+
+                    ctx.beginPath();
+                    ctx.arc(x, y, radius, 0, 2 * Math.PI);
+                    ctx.strokeStyle = `rgba(16, 185, 129, ${opacity * 0.4})`;
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                }
+
+                // Draw central crosshair
+                ctx.beginPath();
+                ctx.moveTo(x - 8, y);
+                ctx.lineTo(x + 8, y);
+                ctx.moveTo(x, y - 8);
+                ctx.lineTo(x, y + 8);
+                ctx.strokeStyle = '#10B981';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                requestAnimationFrame(() => chart.draw());
+            }
+        }, {
             id: 'modelLabels',
             afterDatasetsDraw: function (chart) {
                 const ctx = chart.ctx;
                 chart.data.datasets.forEach((dataset, i) => {
-                    if (dataset.label === 'Pareto Frontier') return;
+                    if (['Pareto Frontier', 'Target Aura'].includes(dataset.label)) return;
                     const meta = chart.getDatasetMeta(i);
                     meta.data.forEach((element, index) => {
                         const point = dataset.data[index];
+                        if (!point || !point.model) return;
                         const x = element.x;
                         const y = element.y;
                         ctx.save();
-                        ctx.font = point.isRelevant ? 'bold 11px Inter, system-ui, sans-serif' : '11px Inter, system-ui, sans-serif';
+                        ctx.font = point.isRelevant ? 'bold 11px Inter, sans-serif' : '11px Inter, sans-serif';
                         ctx.fillStyle = point.isRelevant ? '#374151' : '#9CA3AF';
                         ctx.textAlign = 'left';
-                        ctx.fillText(point.model, x + 16, y + 4);
+                        ctx.fillText(point.model, x + (dataset.pointRadius || 14) + 2, y + 4);
                         ctx.restore();
                     });
                 });
@@ -990,33 +1100,39 @@ function populateReplayTable() {
             const governanceScore = bestAltModel ? bestAltModel.avg_governance_score * 100 : 90;
 
             // Estimate cost delta (alternative models are typically cheaper)
-            const estimatedAltLatency = origLatency * (1 - latencyImprovement / 100);
-            const costDelta = -(origCost * 0.3); // Estimated 30% cost savings
+            const estimatedAltLatency = origLatency * ((100 - latencyImprovement) / 100);
+            const costDeltaVal = -(origCost * 0.3); // Estimated 30% cost savings
+            const qualityDeltaVal = (qualityScore - (record.evaluation?.quality?.accuracy?.score || 75)); // Delta vs original
+            const refusalRate = bestAltModel ? (bestAltModel.refusal_rate || 0) : 0;
+
+            const costSavingsFormatted = (costDeltaVal < 0) ? `${Math.abs(costDeltaVal * 100).toFixed(1)}% cheaper` : 'comparable cost';
+
+            const promptSnippet = record.request_summary?.full_prompt || record.prompt || 'No prompt data';
+
+            const latencyRating = record.evaluation?.performance?.latency?.rating || 'unknown';
+            const totalTokens = record.evaluation?.cost?.total_tokens || 0;
+            const responseLength = record.evaluation?.quality?.accuracy?.response_length_chars || 0;
 
             return {
-                record_id: record.record_id,
-                prompt: record.request_summary?.full_prompt || 'No prompt available',
+                id: record.record_id,
+                prompt: promptSnippet,
                 origModel: record.model || 'unknown',
-                replayModel: bestAltModel?.model || 'claude-sonnet-4-20250514',
-                origCost: origCost,
-                origLatency: origLatency,
-                costDelta: costDelta < 0 ? `-$${Math.abs(costDelta).toFixed(4)}` : `+$${costDelta.toFixed(4)}`,
-                qualityDelta: `+${(qualityScore - 75).toFixed(1)}`, // Delta vs baseline
-                refusalDelta: 'None',
-                origResponse: `Original response (${record.evaluation?.quality?.accuracy?.response_length_chars || 0} chars)`,
-                replayResponse: `Recommended model would provide ${latencyImprovement.toFixed(0)}% faster response with quality score ${qualityScore.toFixed(0)}`,
-                latencyRating: record.evaluation?.performance?.latency?.rating || 'unknown',
+                replayModel: bestAltModel?.model || 'claude-sonnet-4-20250514', // Fallback if bestAltModel is null
+                costDelta: costDeltaVal < 0 ? `-$${Math.abs(costDeltaVal).toFixed(4)}` : `$${costDeltaVal.toFixed(4)}`,
+                qualityDelta: qualityDeltaVal >= 0 ? `+${qualityDeltaVal.toFixed(1)}` : qualityDeltaVal.toFixed(1),
+                refusalDelta: (refusalRate === 0 || refusalRate === "0") ? '0%' : `${refusalRate}%`,
+                origResponse: `[METRIC INSIGHT]\nModel: ${record.model || 'unknown'}\nLatency: ${origLatency}ms (${latencyRating})\nCost: $${origCost.toFixed(4)} (${totalTokens} tokens)\nQuality: ${responseLength} chars response recorded.\n\nPrompt Preview: ${promptSnippet.substring(0, 500)}...`,
+                replayResponse: `[OPTIMIZATION INSIGHT]\nRecommended: ${bestAltModel?.model || 'claude-sonnet-4-20250514'}\nEstimated Latency: ~${estimatedAltLatency.toFixed(0)}ms (${latencyImprovement.toFixed(0)}% faster)\nEstimated Cost: ${costSavingsFormatted}\nTarget Quality Score: ${qualityScore.toFixed(0)}/100\n\nRun justification: The recommended model provides superior cost-performance for '${detectTaskType(promptSnippet)}' tasks, reducing latency bottlenecks while maintaining high quality.`,
+                latencyRating: latencyRating,
                 privacyScore: record.evaluation?.governance?.data_privacy?.privacy_score || 5,
                 reasons: opp.reasons || [],
-                totalTokens: record.evaluation?.cost?.total_tokens || 0,
+                totalTokens: totalTokens,
                 createdAt: record.created_at || ''
             };
         });
     } else {
-        // Fallback to sample data if JSON not loaded
-        replays = [
-            { prompt: 'Sample prompt - JSON data not loaded...', origModel: 'unknown', replayModel: 'claude-sonnet-4', costDelta: '-$0.00', qualityDelta: '+0', refusalDelta: 'None', origResponse: 'N/A', replayResponse: 'N/A' }
-        ];
+        // Empty state if JSON not loaded
+        replays = [];
     }
 
     tableBody.innerHTML = replays.map((r, idx) => `
@@ -1033,6 +1149,21 @@ function populateReplayTable() {
 
     // Store replay data for diff modal and optimization insight panel
     window.replayData = replays;
+
+    // Default Selection: Auto-select the first row if available
+    if (replays.length > 0) {
+        setTimeout(() => {
+            const firstRow = tableBody.querySelector('tr[data-idx="0"]');
+            if (firstRow) {
+                // Simulate selection for the first row
+                updateOptimizationInsight(replays[0], 0);
+                firstRow.classList.add('selected');
+            }
+        }, 100);
+    } else {
+        // Clear optimization insight if no data
+        updateOptimizationInsight(null);
+    }
 }
 
 // Helper function to truncate prompts for table display
@@ -1129,11 +1260,30 @@ function updateOptimizationInsight(data, idx) {
     const summaryLabel = document.querySelector('.summary-label');
     const currentModelEl = document.querySelector('.model-from .model-name');
     const recommendedModelEl = document.querySelector('.model-to .model-name');
-    const costSavingsEl = document.querySelector('.impact-item.savings .impact-value');
-    const qualityScoreEl = document.querySelector('.impact-item.improvement .impact-value');
-    const refusalRateEl = document.querySelector('.impact-item.neutral .impact-value');
+    const costSavingsEl = document.getElementById('insight-cost-savings');
+    const qualityScoreEl = document.getElementById('insight-quality-score');
+    const refusalRateEl = document.getElementById('insight-refusal-rate');
 
     if (!summaryLabel || !currentModelEl || !recommendedModelEl) return;
+
+    // Handle empty state (no data)
+    if (!data) {
+        summaryLabel.textContent = 'Waiting for data processing...';
+        currentModelEl.textContent = '-';
+        recommendedModelEl.textContent = '-';
+        recommendedModelEl.classList.remove('recommended');
+
+        if (costSavingsEl) costSavingsEl.textContent = '';
+        if (qualityScoreEl) qualityScoreEl.textContent = '';
+        if (refusalRateEl) refusalRateEl.textContent = '';
+
+        // Reset class names to neutral/empty state
+        if (costSavingsEl) costSavingsEl.parentElement.className = 'impact-item neutral';
+        if (qualityScoreEl) qualityScoreEl.parentElement.className = 'impact-item neutral';
+        if (refusalRateEl) refusalRateEl.parentElement.className = 'impact-item neutral';
+
+        return;
+    }
 
     // Detect task type from prompt
     const taskInfo = detectTaskType(data.prompt);
@@ -1180,8 +1330,8 @@ function updateOptimizationInsight(data, idx) {
     }
 
     if (refusalRateEl) {
-        refusalRateEl.textContent = data.refusalDelta === 'None' ? '~0%' : data.refusalDelta;
-        const isNeutral = data.refusalDelta === 'None' || data.refusalDelta === '~0%';
+        refusalRateEl.textContent = data.refusalDelta;
+        const isNeutral = data.refusalDelta === '0%' || data.refusalDelta === '~0%';
         refusalRateEl.parentElement.className = `impact-item ${isNeutral ? 'neutral' : 'warning'}`;
 
         // Add latency info if available
