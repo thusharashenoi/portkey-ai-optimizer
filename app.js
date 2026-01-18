@@ -1,0 +1,1446 @@
+// ===== Navigation & Initialization =====
+document.addEventListener('DOMContentLoaded', function () {
+    initViewNavigation();
+    initTabs();
+    initCharts();
+    populateLogs();
+    populateExports();
+    populateProviders();
+});
+
+function initViewNavigation() {
+    const navItems = document.querySelectorAll('.nav-item');
+    const views = document.querySelectorAll('.section-view');
+
+    navItems.forEach(item => {
+        item.addEventListener('click', (e) => {
+            const viewId = item.getAttribute('data-view');
+            if (!viewId) return;
+
+            e.preventDefault();
+
+            // Update active nav item
+            navItems.forEach(i => i.classList.remove('active'));
+            item.classList.add('active');
+
+            // Update active view
+            views.forEach(v => v.classList.remove('active'));
+            const activeView = document.getElementById(`${viewId}-view`);
+            if (activeView) {
+                activeView.classList.add('active');
+            }
+
+            // If it's analytics, ensure charts are ready
+            if (viewId === 'analytics') {
+                initCharts();
+            }
+        });
+    });
+}
+
+function initTabs() {
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+
+    tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            // Remove active class from all tabs
+            tabBtns.forEach(b => b.classList.remove('active'));
+            tabContents.forEach(c => c.classList.remove('active'));
+
+            // Add active class to clicked tab
+            btn.classList.add('active');
+            const tabId = btn.getAttribute('data-tab');
+            document.getElementById(tabId).classList.add('active');
+
+            // Initialize charts for the active tab
+            initChartsForTab(tabId);
+        });
+    });
+}
+
+// ===== Dummy Data Population =====
+function populateLogs() {
+    const tableBody = document.getElementById('logs-table-body');
+    if (!tableBody) return;
+
+    const logs = [
+        { time: 'Jan 17, 07:21:13 PM', model: 'gpt-5.1', path: 'Chat Completion', user: 'akhilmmenon666', userColor: '#EF4444', userInitial: 'A', tokens: '144 tokens (0.11 cents)', score: '0' },
+        { time: 'Jan 17, 07:21:09 PM', model: 'claude-sonnet-4-2025...', path: '', user: 'akhilmmenon666', userColor: '#F87171', userInitial: 'A', tokens: '158 tokens (0.19 cents)', score: '0' },
+        { time: 'Jan 17, 07:20:58 PM', model: 'gpt-5.1', path: 'Chat Completion', user: 'akhilmmenon666', userColor: '#F87171', userInitial: 'A', tokens: '536 tokens (0.5 cents)', score: '0' },
+        { time: 'Jan 17, 07:20:53 PM', model: 'claude-sonnet-4-2025...', path: '', user: 'akhilmmenon666', userColor: '#F87171', userInitial: 'A', tokens: '201 tokens (0.26 cents)', score: '0' },
+        { time: 'Jan 17, 07:20:52 PM', model: 'gpt-5.1', path: 'Chat Completion', user: 'akhilmmenon666', userColor: '#F87171', userInitial: 'A', tokens: '96 tokens (0.06 cents)', score: '0' },
+        { time: 'Jan 17, 07:20:49 PM', model: 'claude-sonnet-4-2025...', path: '', user: 'akhilmmenon666', userColor: '#F87171', userInitial: 'A', tokens: '95 tokens (0.1 cents)', score: '0' },
+        { time: 'Jan 17, 07:20:41 PM', model: 'gpt-5.1', path: 'Chat Completion', user: 'akhilmmenon666', userColor: '#F87171', userInitial: 'A', tokens: '311 tokens (0.28 cents)', score: '0' },
+        { time: 'Jan 17, 07:20:35 PM', model: 'claude-sonnet-4-2025...', path: '', user: 'akhilmmenon666', userColor: '#F87171', userInitial: 'A', tokens: '252 tokens (0.34 cents)', score: '0' },
+        { time: 'Jan 17, 07:20:30 PM', model: 'gpt-5.1', path: 'Chat Completion', user: 'akhilmmenon666', userColor: '#F87171', userInitial: 'A', tokens: '175 tokens (0.14 cents)', score: '0' }
+    ];
+
+    tableBody.innerHTML = logs.map(log => `
+        <tr>
+            <td>${log.time}</td>
+            <td>${log.model}</td>
+            <td>${log.path}</td>
+            <td>
+                <div class="user-cell">
+                    <div class="user-avatar-sm" style="background-color: ${log.userColor}">${log.userInitial}</div>
+                    <span>${log.user}</span>
+                </div>
+            </td>
+            <td>${log.tokens}</td>
+            <td>
+                <div class="status-icons">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"></path><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                </div>
+            </td>
+            <td>${log.score}</td>
+            <td class="arrow-cell">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function populateExports() {
+    const tableBody = document.getElementById('exports-table-body');
+    if (!tableBody) return;
+
+    const exports = [
+        { name: 'Track 4 Export 2026-01-17T13:43:50.793250', creator: 'Siddhartha Srivastava', creatorInitial: 'S', creatorColor: '#818CF8', date: '2026-01-17', fields: '17', records: '776', status: 'Success' },
+        { name: 'Export logs for user: akhilmmenon666', creator: 'Thushara Shenoi', creatorInitial: 'T', creatorColor: '#818CF8', date: '2026-01-17', fields: '17', records: '12', status: 'Success' },
+        { name: 'Export logs for user: akhilmmenon666', creator: 'Thushara Shenoi', creatorInitial: 'T', creatorColor: '#818CF8', date: '2026-01-17', fields: '17', records: '12', status: 'Failure' },
+        { name: 'Track 4 Export 2026-01-17T12:39:14.899493', creator: 'Siddhartha Srivastava', creatorInitial: 'S', creatorColor: '#818CF8', date: '2026-01-17', fields: '17', records: '594', status: 'Success' },
+        { name: 'Track 4 Export 2026-01-17T12:35:34.367698', creator: 'Siddhartha Srivastava', creatorInitial: 'S', creatorColor: '#818CF8', date: '2026-01-17', fields: '17', records: '594', status: 'Success' }
+    ];
+
+    tableBody.innerHTML = exports.map(exp => `
+        <tr>
+            <td>${exp.name}</td>
+            <td>
+                <div class="user-cell">
+                    <div class="user-avatar-sm" style="background-color: ${exp.creatorColor}">${exp.creatorInitial}</div>
+                    <span>${exp.creator}</span>
+                </div>
+            </td>
+            <td>${exp.date}</td>
+            <td>${exp.fields}</td>
+            <td>${exp.records}</td>
+            <td>
+                <div class="status-badge">
+                    <span class="status-dot ${exp.status.toLowerCase()}"></span>
+                    ${exp.status}
+                </div>
+            </td>
+            <td>
+                <button class="download-btn">${exp.status === 'Failure' ? 'Start Again' : 'Download'}</button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+// ===== Model Catalog Functions =====
+function populateProviders() {
+    const tableBody = document.getElementById('providers-table-body');
+    if (!tableBody) return;
+
+    const providers = [
+        { name: 'vertex-global', slug: 'vertex-global', icon: 'G', iconClass: 'vertex', creator: 'Mahesh', creatorInitial: 'M', creatorColor: '#10B981', date: '17th Jan, 2026', budget: '', status: 'Active' },
+        { name: 'vertex', slug: 'vertex', icon: 'G', iconClass: 'vertex', creator: 'Mahesh', creatorInitial: 'M', creatorColor: '#10B981', date: '17th Jan, 2026', budget: '', status: 'Active' },
+        { name: 'bedrock', slug: 'bedrock', icon: 'aws', iconClass: 'bedrock', creator: 'Sai Krishna', creatorInitial: 'S', creatorColor: '#14B8A6', date: '17th Jan, 2026', budget: '', status: 'Active' },
+        { name: 'anthropic', slug: 'anthropic', icon: 'A', iconClass: 'anthropic', creator: 'Rohit Agarwal', creatorInitial: 'R', creatorColor: '#10B981', date: '17th Jan, 2026', budget: '', status: 'Active' },
+        { name: 'grok', slug: 'grok', icon: 'X', iconClass: 'grok', creator: 'Sai Krishna', creatorInitial: 'S', creatorColor: '#14B8A6', date: '17th Jan, 2026', budget: '', status: 'Active' },
+        { name: 'openai', slug: 'openai', icon: 'O', iconClass: 'openai', creator: 'Sai Krishna', creatorInitial: 'S', creatorColor: '#14B8A6', date: '17th Jan, 2026', budget: '', status: 'Active' }
+    ];
+
+    tableBody.innerHTML = providers.map(p => `
+        <tr>
+            <td>
+                <div class="provider-name-cell">
+                    <div class="provider-icon ${p.iconClass}">${p.icon}</div>
+                    <span>${p.name}</span>
+                </div>
+            </td>
+            <td>
+                <span class="slug-badge">
+                    ${p.slug}
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                </span>
+            </td>
+            <td>
+                <div class="created-by-cell">
+                    <div class="creator-avatar" style="background-color: ${p.creatorColor}">${p.creatorInitial}</div>
+                    <span>${p.creator}</span>
+                </div>
+            </td>
+            <td>${p.date}</td>
+            <td>${p.budget}</td>
+            <td class="status-active">${p.status}</td>
+        </tr>
+    `).join('');
+}
+
+// ===== OptiLLM Tab Functions =====
+function initOptiLLM() {
+    initParetoChart();
+    populateReplayTable();
+    initReplayInteractions();
+    initTradeoffSliders();
+    initKPISelector();
+}
+
+// KPI Selector functionality
+function initKPISelector() {
+    const kpiBtn = document.getElementById('kpiSelectorBtn');
+    const kpiPanel = document.getElementById('kpiSelectorPanel');
+    if (!kpiBtn || !kpiPanel) return;
+
+    // KPI data for each option
+    const kpiData = {
+        cost: {
+            'cost-per-100-tokens': { label: 'Cost per 100 tokens', value: '$0.0032', delta: '↓ 18% vs baseline', positive: true },
+            'cost-savings-potential': { label: 'Cost Savings Potential', value: '$1.24', delta: '↓ 22% vs baseline', positive: true },
+            'token-efficiency': { label: 'Token Efficiency', value: '1.8x', delta: '↑ 15% vs baseline', positive: true },
+            'cost-variance': { label: 'Cost Variance', value: '±$0.001', delta: '↓ 8% vs baseline', positive: true }
+        },
+        performance: {
+            'p95-latency': { label: 'P95 Latency', value: '1,842ms', delta: '↑ 320ms vs baseline', positive: false },
+            'p50-latency': { label: 'P50 Latency', value: '950ms', delta: '↓ 150ms vs baseline', positive: true },
+            'throughput': { label: 'Throughput', value: '45 req/s', delta: '↑ 12% vs baseline', positive: true },
+            'ttft': { label: 'Time to First Token', value: '280ms', delta: '↓ 40ms vs baseline', positive: true }
+        },
+        quality: {
+            'privacy-score': { label: 'Privacy Score', value: '94.2', delta: '↑ 8.5 vs baseline', positive: true },
+            'response-completeness': { label: 'Response Completeness', value: '92%', delta: '↑ 5% vs baseline', positive: true },
+            'semantic-similarity': { label: 'Semantic Similarity', value: '0.94', delta: '↑ 0.08 vs baseline', positive: true },
+            'truncation-rate': { label: 'Truncation Rate', value: '3.2%', delta: '↓ 2% vs baseline', positive: true }
+        },
+        governance: {
+            'guardrail-roi': { label: 'Guardrail ROI', value: '$127', delta: '↑ 42% vs baseline', positive: true },
+            'pii-exposure-risk': { label: 'PII Exposure Risk', value: 'Low', delta: '↓ from Medium', positive: true },
+            'compliance-rate': { label: 'Compliance Rate', value: '98.5%', delta: '↑ 3.5% vs baseline', positive: true },
+            'audit-trail-score': { label: 'Audit Trail Score', value: '96/100', delta: '↑ 8 vs baseline', positive: true }
+        }
+    };
+
+    // Load saved selections from localStorage
+    const savedSelections = JSON.parse(localStorage.getItem('kpiSelections') || '{}');
+
+    // Apply saved selections on init
+    Object.keys(savedSelections).forEach(category => {
+        const kpiId = savedSelections[category];
+        const section = kpiPanel.querySelector(`[data-category="${category}"]`);
+        if (section) {
+            section.querySelectorAll('.kpi-option').forEach(opt => opt.classList.remove('selected'));
+            const targetOption = section.querySelector(`[data-kpi="${kpiId}"]`);
+            if (targetOption) {
+                targetOption.classList.add('selected');
+                updateKPICard(category, kpiId, kpiData);
+            }
+        }
+    });
+
+    // Toggle panel open/close
+    kpiBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        kpiBtn.classList.toggle('active');
+        kpiPanel.classList.toggle('active');
+    });
+
+    // Close panel when clicking outside
+    document.addEventListener('click', (e) => {
+        if (!kpiPanel.contains(e.target) && !kpiBtn.contains(e.target)) {
+            kpiBtn.classList.remove('active');
+            kpiPanel.classList.remove('active');
+        }
+    });
+
+    // Handle KPI option selection
+    kpiPanel.querySelectorAll('.kpi-option').forEach(option => {
+        option.addEventListener('click', () => {
+            const section = option.closest('.kpi-category-section');
+            const category = section.dataset.category;
+            const kpiId = option.dataset.kpi;
+
+            // Remove selected from siblings, add to clicked
+            section.querySelectorAll('.kpi-option').forEach(opt => opt.classList.remove('selected'));
+            option.classList.add('selected');
+
+            // Update the corresponding KPI card
+            updateKPICard(category, kpiId, kpiData);
+
+            // Save selection to localStorage
+            const selections = JSON.parse(localStorage.getItem('kpiSelections') || '{}');
+            selections[category] = kpiId;
+            localStorage.setItem('kpiSelections', JSON.stringify(selections));
+        });
+    });
+
+    function updateKPICard(category, kpiId, data) {
+        const card = document.getElementById(`kpi-${category}`);
+        if (!card || !data[category] || !data[category][kpiId]) return;
+
+        const kpi = data[category][kpiId];
+        card.querySelector('.kpi-label').textContent = kpi.label;
+        card.querySelector('.kpi-value').textContent = kpi.value;
+
+        const deltaEl = card.querySelector('.kpi-delta');
+        deltaEl.textContent = kpi.delta;
+        deltaEl.className = 'kpi-delta ' + (kpi.positive ? 'positive' : 'negative');
+    }
+}
+
+// Tradeoff sliders with optimized interdependency logic
+// Based on LLM research: Cost ↔ Quality (strong inverse), Cost ↔ Performance (moderate inverse),
+// Quality ↔ Performance (weak inverse - faster often means less accurate), Governance (semi-independent)
+function initTradeoffSliders() {
+    const sliders = {
+        cost: document.getElementById('cost-slider'),
+        quality: document.getElementById('quality-slider'),
+        performance: document.getElementById('performance-slider'),
+        governance: document.getElementById('governance-slider')
+    };
+
+    const values = {
+        cost: document.getElementById('cost-value'),
+        quality: document.getElementById('quality-value'),
+        performance: document.getElementById('performance-value'),
+        governance: document.getElementById('governance-value')
+    };
+
+    const budgetFill = document.getElementById('budget-fill');
+    const budgetValue = document.getElementById('budget-value');
+    const MAX_BUDGET = 200;
+    const MIN_VAL = 10;
+    const MAX_VAL = 90;
+
+    // Optimized trade-off relationship matrix (research-based)
+    // Values represent: how much OTHER sliders change when THIS slider increases by 1
+    // Negative = inverse relationship, Positive = positive correlation
+    const tradeoffMatrix = {
+        cost: {
+            // Increasing cost priority → can afford better quality & performance
+            quality: 0.45,      // Strong positive: more cost budget → higher quality achievable
+            performance: 0.35, // Moderate positive: more cost → can afford faster infra
+            governance: 0.15   // Weak positive: compliance can be expensive
+        },
+        quality: {
+            // Increasing quality priority → typically costs more, may sacrifice speed
+            cost: 0.45,         // Strong positive: high quality requires budget
+            performance: -0.30, // Moderate inverse: better quality often means slower (larger models)
+            governance: 0.10    // Weak positive: quality often aligns with compliance
+        },
+        performance: {
+            // Increasing performance priority → may sacrifice quality, affects cost
+            cost: 0.25,         // Moderate positive: fast infra costs money
+            quality: -0.35,     // Moderate inverse: speed often sacrifices accuracy
+            governance: -0.15   // Weak inverse: fast responses may skip checks
+        },
+        governance: {
+            // Increasing governance → adds overhead, may affect performance
+            cost: 0.20,         // Weak positive: compliance adds cost
+            quality: 0.15,      // Weak positive: governance often improves quality
+            performance: -0.25  // Weak inverse: compliance checks add latency
+        }
+    };
+
+    // Track which slider is being actively dragged
+    let activeSlider = null;
+    let isAdjusting = false;
+
+    function updateUI() {
+        Object.keys(sliders).forEach(key => {
+            if (sliders[key] && values[key]) {
+                values[key].textContent = sliders[key].value + '%';
+            }
+        });
+
+        // Update budget bar
+        const total = Object.keys(sliders).reduce((sum, key) => {
+            return sum + (sliders[key] ? parseInt(sliders[key].value) : 0);
+        }, 0);
+
+        if (budgetFill) {
+            const percentage = Math.min((total / MAX_BUDGET) * 100, 100);
+            budgetFill.style.width = percentage + '%';
+
+            // Color based on budget usage
+            if (total > MAX_BUDGET) {
+                budgetFill.style.background = 'linear-gradient(90deg, #EF4444, #DC2626)';
+            } else if (total > MAX_BUDGET * 0.9) {
+                budgetFill.style.background = 'linear-gradient(90deg, #F59E0B, #D97706)';
+            } else {
+                budgetFill.style.background = 'linear-gradient(90deg, #10B981, #14B8A6)';
+            }
+        }
+
+        if (budgetValue) {
+            budgetValue.textContent = total + ' / ' + MAX_BUDGET;
+        }
+    }
+
+    function adjustRelatedSliders(changedSlider, delta) {
+        if (isAdjusting || delta === 0) return;
+        isAdjusting = true;
+
+        const relationships = tradeoffMatrix[changedSlider];
+        if (!relationships) {
+            isAdjusting = false;
+            return;
+        }
+
+        // Calculate total budget before adjustment
+        const currentTotal = Object.keys(sliders).reduce((sum, key) => {
+            return sum + (sliders[key] ? parseInt(sliders[key].value) : 0);
+        }, 0);
+
+        // If we're going over budget, we need to redistribute more aggressively
+        const overBudget = currentTotal > MAX_BUDGET;
+
+        Object.keys(relationships).forEach(targetKey => {
+            if (targetKey === changedSlider) return;
+            const slider = sliders[targetKey];
+            if (!slider) return;
+
+            const correlation = relationships[targetKey];
+            let adjustment;
+
+            if (overBudget && delta > 0) {
+                // When over budget and increasing a slider, reduce others more
+                adjustment = Math.round(delta * Math.abs(correlation) * -1.2);
+            } else {
+                // Normal adjustment based on correlation
+                // Positive correlation: both move same direction
+                // Negative correlation: they move opposite
+                adjustment = Math.round(delta * correlation * 0.6);
+            }
+
+            if (adjustment !== 0) {
+                let newVal = parseInt(slider.value) + adjustment;
+                newVal = Math.max(MIN_VAL, Math.min(MAX_VAL, newVal));
+                slider.value = newVal;
+            }
+        });
+
+        isAdjusting = false;
+    }
+
+    // Attach listeners with proper event handling
+    Object.keys(sliders).forEach(key => {
+        if (!sliders[key]) return;
+
+        let lastValue = parseInt(sliders[key].value);
+
+        sliders[key].addEventListener('mousedown', () => {
+            activeSlider = key;
+        });
+
+        sliders[key].addEventListener('mouseup', () => {
+            activeSlider = null;
+        });
+
+        sliders[key].addEventListener('input', () => {
+            const currentValue = parseInt(sliders[key].value);
+            const delta = currentValue - lastValue;
+
+            // Only adjust others if this is the actively dragged slider
+            if (activeSlider === key || activeSlider === null) {
+                adjustRelatedSliders(key, delta);
+            }
+
+            lastValue = currentValue;
+            updateUI();
+
+            // Re-render chart with new slider values
+            if (typeof renderParetoChart === 'function') {
+                renderParetoChart();
+            }
+        });
+    });
+
+    // Initial UI update
+    updateUI();
+}
+
+function initParetoChart() {
+    const ctx = document.getElementById('paretoChart');
+    if (!ctx) return;
+
+    // Destroy existing chart if any
+    if (charts.paretoChart) {
+        charts.paretoChart.destroy();
+    }
+
+    // 4 specific models with their characteristics
+    // cost: $/100 tokens, quality: score 0-100, performance: latency score, governance: safety score
+    window.modelData = [
+        {
+            id: 'claude-sonnet-4',
+            model: 'claude-sonnet-4-20250514',
+            cost: 0.003,
+            quality: 92,
+            performance: 85,
+            governance: 88,
+            color: '#8B5CF6',
+            refusal: '2.1%'
+        },
+        {
+            id: 'gpt-5.1',
+            model: 'GPT 5.1',
+            cost: 0.015,
+            quality: 95,
+            performance: 78,
+            governance: 82,
+            color: '#10B981',
+            refusal: '3.2%'
+        },
+        {
+            id: 'qwen3-32b',
+            model: 'qwen3@qwen3-32b',
+            cost: 0.002,
+            quality: 78,
+            performance: 92,
+            governance: 70,
+            color: '#F59E0B',
+            refusal: '1.5%'
+        },
+        {
+            id: 'grok-4',
+            model: 'grok-4-latest',
+            cost: 0.008,
+            quality: 88,
+            performance: 90,
+            governance: 75,
+            color: '#3B82F6',
+            refusal: '2.8%'
+        }
+    ];
+
+    renderParetoChart();
+}
+
+function renderParetoChart() {
+    const ctx = document.getElementById('paretoChart');
+    if (!ctx || !window.modelData) return;
+
+    // Get slider values
+    const costSlider = document.getElementById('cost-slider');
+    const qualitySlider = document.getElementById('quality-slider');
+    const performanceSlider = document.getElementById('performance-slider');
+    const governanceSlider = document.getElementById('governance-slider');
+
+    const sliderValues = {
+        cost: costSlider ? parseInt(costSlider.value) : 50,
+        quality: qualitySlider ? parseInt(qualitySlider.value) : 50,
+        performance: performanceSlider ? parseInt(performanceSlider.value) : 50,
+        governance: governanceSlider ? parseInt(governanceSlider.value) : 50
+    };
+
+    // Determine which models match the slider preferences
+    const models = window.modelData.map(m => {
+        const costScore = (1 - (m.cost / 0.02)) * 100;
+        const matchScore = (
+            (costScore * sliderValues.cost / 100) +
+            (m.quality * sliderValues.quality / 100) +
+            (m.performance * sliderValues.performance / 100) +
+            (m.governance * sliderValues.governance / 100)
+        ) / 4;
+        const isRelevant = matchScore > 50;
+        return {
+            ...m,
+            matchScore,
+            isRelevant,
+            displayColor: isRelevant ? m.color : '#D1D5DB'
+        };
+    });
+
+    // If chart exists, just update colors in place
+    if (charts.paretoChart) {
+        const chart = charts.paretoChart;
+
+        // Update frontier line data
+        const relevantModels = models.filter(m => m.isRelevant).sort((a, b) => a.cost - b.cost);
+        chart.data.datasets[0].data = relevantModels.map(m => ({ x: m.cost, y: m.quality }));
+
+        // Update each model dataset colors
+        models.forEach((m, i) => {
+            const datasetIndex = i + 1; // +1 because frontier is at index 0
+            if (chart.data.datasets[datasetIndex]) {
+                chart.data.datasets[datasetIndex].backgroundColor = m.displayColor;
+                chart.data.datasets[datasetIndex].borderColor = m.isRelevant ? m.color : '#9CA3AF';
+                chart.data.datasets[datasetIndex].borderWidth = m.isRelevant ? 2 : 1;
+                chart.data.datasets[datasetIndex].pointRadius = m.isRelevant ? 14 : 10;
+                // Update data point properties for labels
+                chart.data.datasets[datasetIndex].data[0].isRelevant = m.isRelevant;
+                chart.data.datasets[datasetIndex].data[0].matchScore = m.matchScore;
+            }
+        });
+
+        chart.update('none'); // 'none' mode = no animation for instant update
+        return;
+    }
+
+    // First time creation - build full chart
+    const modelDatasets = models.map(m => ({
+        label: m.model,
+        data: [{
+            x: m.cost,
+            y: m.quality,
+            model: m.model,
+            refusal: m.refusal,
+            performance: m.performance,
+            governance: m.governance,
+            matchScore: m.matchScore,
+            isRelevant: m.isRelevant
+        }],
+        backgroundColor: m.displayColor,
+        borderColor: m.isRelevant ? m.color : '#9CA3AF',
+        borderWidth: m.isRelevant ? 2 : 1,
+        pointRadius: m.isRelevant ? 14 : 10,
+        pointHoverRadius: 16,
+        pointStyle: 'circle'
+    }));
+
+    const relevantModels = models.filter(m => m.isRelevant).sort((a, b) => a.cost - b.cost);
+    const frontierDataset = {
+        label: 'Pareto Frontier',
+        data: relevantModels.map(m => ({ x: m.cost, y: m.quality })),
+        type: 'line',
+        borderColor: '#1F2937',
+        borderWidth: 2,
+        borderDash: [6, 4],
+        fill: false,
+        tension: 0.4,
+        pointRadius: 0,
+        order: 1
+    };
+
+    charts.paretoChart = new Chart(ctx, {
+        type: 'scatter',
+        data: {
+            datasets: [frontierDataset, ...modelDatasets]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false, // Disable animations
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#1F2937',
+                    titleColor: '#FFFFFF',
+                    bodyColor: '#FFFFFF',
+                    padding: 12,
+                    cornerRadius: 8,
+                    filter: function (tooltipItem) {
+                        return tooltipItem.dataset.label !== 'Pareto Frontier';
+                    },
+                    callbacks: {
+                        title: function (context) {
+                            return context[0]?.raw?.model || '';
+                        },
+                        label: function (context) {
+                            const point = context.raw;
+                            return [
+                                `Cost: $${point.x.toFixed(4)}/100 tokens`,
+                                `Quality: ${point.y}`,
+                                `Performance: ${point.performance}`,
+                                `Governance: ${point.governance}`,
+                                `Match: ${point.matchScore.toFixed(0)}%`
+                            ];
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    type: 'logarithmic',
+                    title: { display: true, text: 'Cost (log)', color: '#374151', font: { weight: '600' } },
+                    grid: { display: false },
+                    ticks: { display: false },
+                    border: { color: '#374151' }
+                },
+                y: {
+                    title: { display: true, text: 'Quality Score', color: '#374151', font: { weight: '600' } },
+                    grid: { display: false },
+                    ticks: { display: false },
+                    border: { color: '#374151' },
+                    min: 60,
+                    max: 100
+                }
+            }
+        },
+        plugins: [{
+            id: 'modelLabels',
+            afterDatasetsDraw: function (chart) {
+                const ctx = chart.ctx;
+                chart.data.datasets.forEach((dataset, i) => {
+                    if (dataset.label === 'Pareto Frontier') return;
+                    const meta = chart.getDatasetMeta(i);
+                    meta.data.forEach((element, index) => {
+                        const point = dataset.data[index];
+                        const x = element.x;
+                        const y = element.y;
+                        ctx.save();
+                        ctx.font = point.isRelevant ? 'bold 11px Inter, system-ui, sans-serif' : '11px Inter, system-ui, sans-serif';
+                        ctx.fillStyle = point.isRelevant ? '#374151' : '#9CA3AF';
+                        ctx.textAlign = 'left';
+                        ctx.fillText(point.model, x + 16, y + 4);
+                        ctx.restore();
+                    });
+                });
+            }
+        }]
+    });
+}
+
+
+function populateReplayTable() {
+    const tableBody = document.getElementById('replay-table-body');
+    if (!tableBody) return;
+
+    const replays = [
+        { prompt: 'Summarize the following quarterly report...', origModel: 'gpt-4o', replayModel: 'claude-sonnet-4', costDelta: '-$0.0012', qualityDelta: '+4.2', refusalDelta: 'None', origResponse: 'The quarterly report shows revenue growth of 15% YoY with strong performance in the cloud segment...', replayResponse: 'Q3 2026 saw exceptional growth: 15% revenue increase YoY, driven primarily by cloud services expansion...' },
+        { prompt: 'Explain the concept of neural networks...', origModel: 'gpt-4o', replayModel: 'claude-sonnet-4', costDelta: '-$0.0008', qualityDelta: '+2.1', refusalDelta: 'None', origResponse: 'Neural networks are computational systems inspired by biological neural networks...', replayResponse: 'A neural network is a machine learning model structured in layers of interconnected nodes...' },
+        { prompt: 'Write a Python function to sort...', origModel: 'gpt-4o', replayModel: 'claude-sonnet-4', costDelta: '-$0.0015', qualityDelta: '+5.8', refusalDelta: 'None', origResponse: 'def quicksort(arr):\\n    if len(arr) <= 1:\\n        return arr...', replayResponse: 'def quicksort(arr: list) -> list:\\n    \"\"\"Efficient quicksort implementation.\"\"\"...' },
+        { prompt: 'Analyze customer sentiment from reviews...', origModel: 'gpt-4o', replayModel: 'claude-sonnet-4', costDelta: '-$0.0010', qualityDelta: '+3.5', refusalDelta: '+0.1%', origResponse: 'Overall sentiment is positive with 78% favorable reviews...', replayResponse: 'Sentiment analysis reveals 78% positive reception, with key themes including...' }
+    ];
+
+    tableBody.innerHTML = replays.map((r, idx) => `
+        <tr data-idx="${idx}">
+            <td><span class="prompt-snippet">${r.prompt}</span></td>
+            <td>${r.origModel}</td>
+            <td>${r.replayModel}</td>
+            <td class="${r.costDelta.startsWith('-') ? 'delta-positive' : 'delta-negative'}">${r.costDelta}</td>
+            <td class="${r.qualityDelta.startsWith('+') ? 'delta-positive' : 'delta-negative'}">${r.qualityDelta}</td>
+            <td class="${r.refusalDelta === 'None' ? 'delta-neutral' : 'delta-negative'}">${r.refusalDelta}</td>
+            <td><button class="view-diff-btn" data-idx="${idx}">View Diff</button></td>
+        </tr>
+    `).join('');
+
+    // Store replay data for diff modal
+    window.replayData = replays;
+}
+
+function initReplayInteractions() {
+    // Toggle replay table
+    const toggleBtn = document.getElementById('toggleReplayTable');
+    const tableContainer = document.getElementById('replayTableContainer');
+    if (toggleBtn && tableContainer) {
+        toggleBtn.addEventListener('click', () => {
+            toggleBtn.classList.toggle('collapsed');
+            tableContainer.classList.toggle('collapsed');
+        });
+    }
+
+    // Diff modal
+    const diffModal = document.getElementById('diffModal');
+    const closeModalBtn = document.getElementById('closeDiffModal');
+    const origResponse = document.getElementById('originalResponse');
+    const replayedResponse = document.getElementById('replayedResponse');
+
+    document.addEventListener('click', (e) => {
+        if (e.target.classList.contains('view-diff-btn')) {
+            e.stopPropagation(); // Prevent row click from firing
+            const idx = parseInt(e.target.dataset.idx);
+            const data = window.replayData[idx];
+            if (data && diffModal) {
+                origResponse.textContent = data.origResponse;
+                replayedResponse.textContent = data.replayResponse;
+                diffModal.classList.add('active');
+            }
+        }
+    });
+
+    if (closeModalBtn && diffModal) {
+        closeModalBtn.addEventListener('click', () => {
+            diffModal.classList.remove('active');
+        });
+
+        diffModal.addEventListener('click', (e) => {
+            if (e.target === diffModal) {
+                diffModal.classList.remove('active');
+            }
+        });
+    }
+
+    // Row click to update Optimization Insight panel
+    initRowClickOptimization();
+}
+
+function initRowClickOptimization() {
+    const tableBody = document.getElementById('replay-table-body');
+    if (!tableBody) return;
+
+    // Define task type mappings based on prompt content
+    function detectTaskType(prompt) {
+        const lowerPrompt = prompt.toLowerCase();
+        if (lowerPrompt.includes('summarize') || lowerPrompt.includes('summary')) {
+            return { type: 'summarization', tokenLimit: '<200 tokens' };
+        } else if (lowerPrompt.includes('code') || lowerPrompt.includes('python') || lowerPrompt.includes('function')) {
+            return { type: 'code generation', tokenLimit: '<500 tokens' };
+        } else if (lowerPrompt.includes('analyze') || lowerPrompt.includes('sentiment')) {
+            return { type: 'analysis', tokenLimit: '<300 tokens' };
+        } else if (lowerPrompt.includes('explain') || lowerPrompt.includes('concept')) {
+            return { type: 'explanation', tokenLimit: '<400 tokens' };
+        }
+        return { type: 'general', tokenLimit: 'variable' };
+    }
+
+    // Handle row clicks (but not button clicks)
+    tableBody.addEventListener('click', (e) => {
+        const row = e.target.closest('tr');
+        if (!row || e.target.classList.contains('view-diff-btn')) return;
+
+        const idx = parseInt(row.dataset.idx);
+        if (isNaN(idx) || !window.replayData || !window.replayData[idx]) return;
+
+        const data = window.replayData[idx];
+        updateOptimizationInsight(data, idx);
+
+        // Highlight selected row
+        tableBody.querySelectorAll('tr').forEach(r => r.classList.remove('selected'));
+        row.classList.add('selected');
+    });
+}
+
+function updateOptimizationInsight(data, idx) {
+    // Get DOM elements
+    const summaryLabel = document.querySelector('.summary-label');
+    const currentModelEl = document.querySelector('.model-from .model-name');
+    const recommendedModelEl = document.querySelector('.model-to .model-name');
+    const costSavingsEl = document.querySelector('.impact-item.savings .impact-value');
+    const qualityScoreEl = document.querySelector('.impact-item.improvement .impact-value');
+    const refusalRateEl = document.querySelector('.impact-item.neutral .impact-value');
+
+    if (!summaryLabel || !currentModelEl || !recommendedModelEl) return;
+
+    // Detect task type from prompt
+    const taskInfo = detectTaskType(data.prompt);
+
+    // Update the insight panel
+    summaryLabel.textContent = `For ${taskInfo.type} tasks (${taskInfo.tokenLimit}):`;
+    currentModelEl.textContent = data.origModel;
+
+    // Set recommended model with styling
+    recommendedModelEl.textContent = data.replayModel;
+    recommendedModelEl.classList.add('recommended');
+
+    // Update impact metrics
+    if (costSavingsEl) {
+        const costValue = data.costDelta.replace('$', '').replace('-', '');
+        const isPositive = data.costDelta.startsWith('-');
+        costSavingsEl.textContent = isPositive ? `-$${costValue}` : `+$${costValue}`;
+        costSavingsEl.parentElement.className = `impact-item ${isPositive ? 'savings' : 'cost-increase'}`;
+    }
+
+    if (qualityScoreEl) {
+        qualityScoreEl.textContent = data.qualityDelta;
+        const isPositive = data.qualityDelta.startsWith('+');
+        qualityScoreEl.parentElement.className = `impact-item ${isPositive ? 'improvement' : 'quality-decrease'}`;
+    }
+
+    if (refusalRateEl) {
+        refusalRateEl.textContent = data.refusalDelta === 'None' ? '~0%' : data.refusalDelta;
+        const isNeutral = data.refusalDelta === 'None' || data.refusalDelta === '~0%';
+        refusalRateEl.parentElement.className = `impact-item ${isNeutral ? 'neutral' : 'warning'}`;
+    }
+
+    // Add a subtle animation to indicate the update
+    const insightPanel = document.querySelector('.optillm-recommendation');
+    if (insightPanel) {
+        insightPanel.classList.add('updated');
+        setTimeout(() => insightPanel.classList.remove('updated'), 300);
+    }
+}
+
+function detectTaskType(prompt) {
+    const lowerPrompt = prompt.toLowerCase();
+    if (lowerPrompt.includes('summarize') || lowerPrompt.includes('summary')) {
+        return { type: 'summarization', tokenLimit: '<200 tokens' };
+    } else if (lowerPrompt.includes('code') || lowerPrompt.includes('python') || lowerPrompt.includes('function')) {
+        return { type: 'code generation', tokenLimit: '<500 tokens' };
+    } else if (lowerPrompt.includes('analyze') || lowerPrompt.includes('sentiment')) {
+        return { type: 'analysis', tokenLimit: '<300 tokens' };
+    } else if (lowerPrompt.includes('explain') || lowerPrompt.includes('concept')) {
+        return { type: 'explanation', tokenLimit: '<400 tokens' };
+    }
+    return { type: 'general', tokenLimit: 'variable' };
+}
+
+// ===== Chart Configuration =====
+
+const chartColors = {
+    orange: '#F59E0B',
+    orangeLight: '#FCD34D',
+    green: '#10B981',
+    greenDark: '#047857',
+    red: '#EF4444',
+    teal: '#14B8A6',
+    blue: '#3B82F6',
+    purple: '#8B5CF6',
+    gray: '#9CA3AF'
+};
+
+const defaultChartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+        legend: {
+            display: false
+        },
+        tooltip: {
+            backgroundColor: '#1F2937',
+            titleColor: '#FFFFFF',
+            bodyColor: '#FFFFFF',
+            padding: 12,
+            cornerRadius: 8,
+            displayColors: false
+        }
+    },
+    scales: {
+        x: {
+            grid: {
+                display: false
+            },
+            ticks: {
+                color: '#9CA3AF',
+                font: {
+                    size: 10
+                }
+            }
+        },
+        y: {
+            grid: {
+                color: '#F3F4F6'
+            },
+            ticks: {
+                color: '#9CA3AF',
+                font: {
+                    size: 10
+                }
+            }
+        }
+    }
+};
+
+// Generate time labels
+function generateTimeLabels() {
+    const labels = [];
+    for (let i = 5; i <= 6; i++) {
+        for (let h = 0; h <= 23; h += 3) {
+            labels.push(`${h.toString().padStart(2, '0')}:00`);
+        }
+    }
+    return labels.slice(0, 16);
+}
+
+const timeLabels = generateTimeLabels();
+
+// ===== Initialize Charts =====
+let charts = {};
+
+function initCharts() {
+    initOverviewCharts();
+}
+
+function initChartsForTab(tabId) {
+    switch (tabId) {
+        case 'overview':
+            if (!charts.costChart) initOverviewCharts();
+            break;
+        case 'users':
+            initUsersCharts();
+            break;
+        case 'errors':
+            initErrorsCharts();
+            break;
+        case 'cache':
+            initCacheCharts();
+            break;
+        case 'optillm':
+            initOptiLLM();
+            break;
+    }
+}
+
+function initOverviewCharts() {
+    // Cost Chart - Bar
+    const costCtx = document.getElementById('costChart');
+    if (costCtx && !charts.costChart) {
+        charts.costChart = new Chart(costCtx, {
+            type: 'bar',
+            data: {
+                labels: timeLabels,
+                datasets: [{
+                    data: [0.01, 0.02, 0.01, 0.02, 0.01, 0.01, 0.02, 0.05, 0.08, 0.12, 0.18, 0.22, 0.15, 0.08, 0.05, 0.02],
+                    backgroundColor: chartColors.orange,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                ...defaultChartOptions,
+                scales: {
+                    ...defaultChartOptions.scales,
+                    y: {
+                        ...defaultChartOptions.scales.y,
+                        beginAtZero: true,
+                        max: 0.25
+                    }
+                }
+            }
+        });
+    }
+
+    // Tokens Chart - Stacked Bar
+    const tokensCtx = document.getElementById('tokensChart');
+    if (tokensCtx && !charts.tokensChart) {
+        charts.tokensChart = new Chart(tokensCtx, {
+            type: 'bar',
+            data: {
+                labels: timeLabels,
+                datasets: [
+                    {
+                        data: [5000, 8000, 6000, 10000, 8000, 5000, 12000, 25000, 45000, 65000, 75000, 80000, 55000, 30000, 15000, 8000],
+                        backgroundColor: chartColors.orange,
+                        borderRadius: 4
+                    },
+                    {
+                        data: [2000, 4000, 3000, 5000, 4000, 2000, 6000, 12000, 20000, 30000, 35000, 40000, 25000, 15000, 8000, 4000],
+                        backgroundColor: chartColors.teal,
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: {
+                ...defaultChartOptions,
+                scales: {
+                    ...defaultChartOptions.scales,
+                    x: {
+                        ...defaultChartOptions.scales.x,
+                        stacked: true
+                    },
+                    y: {
+                        ...defaultChartOptions.scales.y,
+                        stacked: true,
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    }
+
+    // Latency Chart - Line
+    const latencyCtx = document.getElementById('latencyChart');
+    if (latencyCtx && !charts.latencyChart) {
+        charts.latencyChart = new Chart(latencyCtx, {
+            type: 'line',
+            data: {
+                labels: timeLabels,
+                datasets: [{
+                    data: [200, 180, 150, 200, 250, 180, 350, 450, 800, 1200, 1462, 1100, 900, 600, 400, 300],
+                    borderColor: chartColors.orange,
+                    backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 0,
+                    pointHoverRadius: 6,
+                    pointHoverBackgroundColor: chartColors.orange
+                }]
+            },
+            options: {
+                ...defaultChartOptions,
+                scales: {
+                    ...defaultChartOptions.scales,
+                    y: {
+                        ...defaultChartOptions.scales.y,
+                        beginAtZero: true,
+                        max: 1800
+                    }
+                }
+            }
+        });
+    }
+
+    // Requests Chart - Stacked Bar
+    const requestsCtx = document.getElementById('requestsChart');
+    if (requestsCtx && !charts.requestsChart) {
+        charts.requestsChart = new Chart(requestsCtx, {
+            type: 'bar',
+            data: {
+                labels: timeLabels,
+                datasets: [
+                    {
+                        data: [10, 15, 12, 20, 18, 10, 25, 45, 120, 200, 280, 310, 180, 80, 40, 20],
+                        backgroundColor: chartColors.orange,
+                        borderRadius: 2
+                    },
+                    {
+                        data: [5, 8, 6, 10, 8, 5, 12, 20, 50, 80, 120, 140, 80, 40, 20, 10],
+                        backgroundColor: chartColors.teal,
+                        borderRadius: 2
+                    },
+                    {
+                        data: [2, 3, 2, 4, 3, 2, 5, 8, 20, 30, 45, 55, 35, 15, 8, 4],
+                        backgroundColor: chartColors.red,
+                        borderRadius: 2
+                    }
+                ]
+            },
+            options: {
+                ...defaultChartOptions,
+                scales: {
+                    ...defaultChartOptions.scales,
+                    x: {
+                        ...defaultChartOptions.scales.x,
+                        stacked: true
+                    },
+                    y: {
+                        ...defaultChartOptions.scales.y,
+                        stacked: true,
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    }
+
+    // Users Chart - Line
+    const usersCtx = document.getElementById('usersChart');
+    if (usersCtx && !charts.usersChart) {
+        charts.usersChart = new Chart(usersCtx, {
+            type: 'line',
+            data: {
+                labels: timeLabels,
+                datasets: [{
+                    data: [0, 0, 0, 0.5, 0.8, 0.5, 1, 1.5, 2, 2.5, 3, 3, 2.8, 2.5, 2, 1.5],
+                    borderColor: chartColors.orange,
+                    backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 0,
+                    pointHoverRadius: 6,
+                    pointHoverBackgroundColor: chartColors.orange
+                }]
+            },
+            options: {
+                ...defaultChartOptions,
+                scales: {
+                    ...defaultChartOptions.scales,
+                    y: {
+                        ...defaultChartOptions.scales.y,
+                        beginAtZero: true,
+                        max: 4
+                    }
+                }
+            }
+        });
+    }
+}
+
+function initUsersCharts() {
+    // Unique Users Chart
+    const uniqueUsersCtx = document.getElementById('uniqueUsersChart');
+    if (uniqueUsersCtx && !charts.uniqueUsersChart) {
+        charts.uniqueUsersChart = new Chart(uniqueUsersCtx, {
+            type: 'line',
+            data: {
+                labels: timeLabels,
+                datasets: [{
+                    data: [0, 0, 0, 0, 0.5, 0.8, 1, 1.5, 2, 2.3, 3, 3, 2.8, 2.5, 2, 1.5],
+                    borderColor: chartColors.orange,
+                    backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 0,
+                    pointHoverRadius: 6,
+                    pointHoverBackgroundColor: chartColors.orange
+                }]
+            },
+            options: {
+                ...defaultChartOptions,
+                scales: {
+                    ...defaultChartOptions.scales,
+                    y: {
+                        ...defaultChartOptions.scales.y,
+                        beginAtZero: true,
+                        max: 4
+                    }
+                }
+            }
+        });
+    }
+
+    // Requests Per User Chart
+    const requestsPerUserCtx = document.getElementById('requestsPerUserChart');
+    if (requestsPerUserCtx && !charts.requestsPerUserChart) {
+        charts.requestsPerUserChart = new Chart(requestsPerUserCtx, {
+            type: 'line',
+            data: {
+                labels: timeLabels,
+                datasets: [{
+                    data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 20, 50, 100, 150, 180, 200],
+                    borderColor: chartColors.orange,
+                    backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 0,
+                    pointHoverRadius: 6,
+                    pointHoverBackgroundColor: chartColors.orange
+                }]
+            },
+            options: {
+                ...defaultChartOptions,
+                scales: {
+                    ...defaultChartOptions.scales,
+                    y: {
+                        ...defaultChartOptions.scales.y,
+                        beginAtZero: true,
+                        max: 250
+                    }
+                }
+            }
+        });
+    }
+}
+
+function initErrorsCharts() {
+    // Error Rate Chart
+    const errorRateCtx = document.getElementById('errorRateChart');
+    if (errorRateCtx && !charts.errorRateChart) {
+        charts.errorRateChart = new Chart(errorRateCtx, {
+            type: 'line',
+            data: {
+                labels: timeLabels,
+                datasets: [{
+                    data: [0, 0, 0, 0, 2, 5, 15, 35, 60, 55, 40, 20, 10, 5, 2, 0],
+                    borderColor: chartColors.orange,
+                    backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 0,
+                    pointHoverRadius: 6,
+                    pointHoverBackgroundColor: chartColors.orange
+                }]
+            },
+            options: {
+                ...defaultChartOptions,
+                scales: {
+                    ...defaultChartOptions.scales,
+                    y: {
+                        ...defaultChartOptions.scales.y,
+                        beginAtZero: true,
+                        max: 80
+                    }
+                }
+            }
+        });
+    }
+
+    // Error Count Chart
+    const errorCountCtx = document.getElementById('errorCountChart');
+    if (errorCountCtx && !charts.errorCountChart) {
+        charts.errorCountChart = new Chart(errorCountCtx, {
+            type: 'bar',
+            data: {
+                labels: timeLabels,
+                datasets: [{
+                    data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 5, 8, 12, 10, 6, 3],
+                    backgroundColor: chartColors.orange,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                ...defaultChartOptions,
+                scales: {
+                    ...defaultChartOptions.scales,
+                    y: {
+                        ...defaultChartOptions.scales.y,
+                        beginAtZero: true,
+                        max: 15
+                    }
+                }
+            }
+        });
+    }
+
+    // Error Types Donut Chart
+    const errorTypesCtx = document.getElementById('errorTypesChart');
+    if (errorTypesCtx && !charts.errorTypesChart) {
+        charts.errorTypesChart = new Chart(errorTypesCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['4xx'],
+                datasets: [{
+                    data: [27],
+                    backgroundColor: [chartColors.red],
+                    borderWidth: 0,
+                    cutout: '70%'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    }
+
+    // Rescued Requests Chart
+    const rescuedRequestsCtx = document.getElementById('rescuedRequestsChart');
+    if (rescuedRequestsCtx && !charts.rescuedRequestsChart) {
+        charts.rescuedRequestsChart = new Chart(rescuedRequestsCtx, {
+            type: 'bar',
+            data: {
+                labels: timeLabels,
+                datasets: [{
+                    data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                    backgroundColor: chartColors.orange,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                ...defaultChartOptions,
+                scales: {
+                    ...defaultChartOptions.scales,
+                    y: {
+                        ...defaultChartOptions.scales.y,
+                        beginAtZero: true,
+                        max: 5
+                    }
+                }
+            }
+        });
+    }
+}
+
+function initCacheCharts() {
+    // Cache Hits Chart
+    const cacheHitsCtx = document.getElementById('cacheHitsChart');
+    if (cacheHitsCtx && !charts.cacheHitsChart) {
+        charts.cacheHitsChart = new Chart(cacheHitsCtx, {
+            type: 'line',
+            data: {
+                labels: timeLabels,
+                datasets: [{
+                    data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                    borderColor: chartColors.orange,
+                    backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 0
+                }]
+            },
+            options: {
+                ...defaultChartOptions,
+                scales: {
+                    ...defaultChartOptions.scales,
+                    y: {
+                        ...defaultChartOptions.scales.y,
+                        beginAtZero: true,
+                        max: 5
+                    }
+                }
+            }
+        });
+    }
+
+    // Cache Speedup Gauge
+    const cacheSpeedupCtx = document.getElementById('cacheSpeedupGauge');
+    if (cacheSpeedupCtx && !charts.cacheSpeedupGauge) {
+        charts.cacheSpeedupGauge = new Chart(cacheSpeedupCtx, {
+            type: 'doughnut',
+            data: {
+                datasets: [{
+                    data: [0, 100],
+                    backgroundColor: [chartColors.green, '#E5E7EB'],
+                    borderWidth: 0,
+                    cutout: '75%',
+                    circumference: 180,
+                    rotation: 270
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        enabled: false
+                    }
+                }
+            }
+        });
+    }
+
+    // Cache Hit Rate Chart
+    const cacheHitRateCtx = document.getElementById('cacheHitRateChart');
+    if (cacheHitRateCtx && !charts.cacheHitRateChart) {
+        charts.cacheHitRateChart = new Chart(cacheHitRateCtx, {
+            type: 'line',
+            data: {
+                labels: timeLabels,
+                datasets: [{
+                    data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                    borderColor: chartColors.orange,
+                    backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 0
+                }]
+            },
+            options: {
+                ...defaultChartOptions,
+                scales: {
+                    ...defaultChartOptions.scales,
+                    y: {
+                        ...defaultChartOptions.scales.y,
+                        beginAtZero: true,
+                        max: 5
+                    }
+                }
+            }
+        });
+    }
+
+    // Cache Savings Chart
+    const cacheSavingsCtx = document.getElementById('cacheSavingsChart');
+    if (cacheSavingsCtx && !charts.cacheSavingsChart) {
+        charts.cacheSavingsChart = new Chart(cacheSavingsCtx, {
+            type: 'line',
+            data: {
+                labels: timeLabels,
+                datasets: [{
+                    data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                    borderColor: chartColors.orange,
+                    backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 0
+                }]
+            },
+            options: {
+                ...defaultChartOptions,
+                scales: {
+                    ...defaultChartOptions.scales,
+                    y: {
+                        ...defaultChartOptions.scales.y,
+                        beginAtZero: true,
+                        max: 5
+                    }
+                }
+            }
+        });
+    }
+}

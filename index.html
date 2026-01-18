@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics | Portkey</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <!-- Top Header -->
+    <header class="top-header">
+        <div class="header-left">
+            <div class="logo">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" />
+                    <circle cx="12" cy="12" r="4" fill="currentColor" />
+                </svg>
+                <span class="logo-text">portkey</span>
+            </div>
+        </div>
+        <div class="header-center">
+            <button class="header-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                </svg>
+            </button>
+        </div>
+        <div class="header-right">
+            <button class="header-btn notification-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+            </button>
+            <div class="user-avatar">
+                <img src="https://ui-avatars.com/api/?name=T&background=6366f1&color=fff&size=32" alt="User">
+            </div>
+        </div>
+    </header>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="team-selector">
+                <div class="team-avatar">T1</div>
+                <span class="team-name">Team 19</span>
+                <svg class="chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path
+                            d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z">
+                        </path>
+                    </svg>
+                    <span>Getting Started</span>
+                </a>
+
+                <div class="nav-section">
+                    <span class="nav-section-title">OBSERVABILITY</span>
+                    <a href="#" class="nav-item active" data-view="analytics">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="20" x2="18" y2="10"></line>
+                            <line x1="12" y1="20" x2="12" y2="4"></line>
+                            <line x1="6" y1="20" x2="6" y2="14"></line>
+                        </svg>
+                        <span>Analytics</span>
+                    </a>
+                    <a href="#" class="nav-item" data-view="logs">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <polyline points="10 9 9 9 8 9"></polyline>
+                        </svg>
+                        <span>Logs</span>
+                    </a>
+                    <a href="#" class="nav-item" data-view="exports">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <span>Exports</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <span class="nav-section-title">AI GATEWAY</span>
+                    <a href="#" class="nav-item" data-view="model-catalog">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                        </svg>
+                        <span>Model Catalog</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                        </svg>
+                        <span>MCP Hub</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        </svg>
+                        <span>Guardrails</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <line x1="4" y1="21" x2="4" y2="14"></line>
+                            <line x1="4" y1="10" x2="4" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="12"></line>
+                            <line x1="12" y1="8" x2="12" y2="3"></line>
+                            <line x1="20" y1="21" x2="20" y2="16"></line>
+                            <line x1="20" y1="12" x2="20" y2="3"></line>
+                            <line x1="1" y1="14" x2="7" y2="14"></line>
+                            <line x1="9" y1="8" x2="15" y2="8"></line>
+                            <line x1="17" y1="16" x2="23" y2="16"></line>
+                        </svg>
+                        <span>Configs</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <span class="nav-section-title">PROMPT ENGINEERING</span>
+                    <a href="#" class="nav-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                        </svg>
+                        <span>Playground</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                        </svg>
+                        <span>Prompts</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                        </svg>
+                        <span>Prompt Partials</span>
+                    </a>
+                </div>
+
+                <div class="nav-divider"></div>
+
+                <a href="#" class="nav-item">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path
+                            d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4">
+                        </path>
+                    </svg>
+                    <span>API Keys</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="3" y1="9" x2="21" y2="9"></line>
+                        <line x1="9" y1="21" x2="9" y2="9"></line>
+                    </svg>
+                    <span>Workspace Control</span>
+                </a>
+
+                <div class="nav-divider"></div>
+
+                <a href="#" class="nav-item">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path
+                            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+                        </path>
+                    </svg>
+                    <span>Admin Settings</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <path
+                            d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z">
+                        </path>
+                    </svg>
+                    <span>Support</span>
+                    <svg class="external-link" xmlns="http://www.w3.org/2000/svg" width="12" height="12"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <line x1="10" y1="14" x2="21" y2="3"></line>
+                    </svg>
+                </a>
+                <a href="#" class="nav-item">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                    <span>Help Center</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="hackathon-banner">
+                    <div class="hackathon-icon">PH</div>
+                    <div class="hackathon-info">
+                        <span class="hackathon-title">Portkey Hackathons</span>
+                        <span class="hackathon-user">Thushara Shenoi</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Analytics View -->
+            <div id="analytics-view" class="view section-view active">
+                <div class="page-header">
+                    <h1 class="page-title">Analytics</h1>
+                </div>
+
+                <!-- Tab Navigation -->
+                <div class="tab-nav">
+                    <button class="tab-btn active" data-tab="overview">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                            fill="currentColor">
+                            <circle cx="12" cy="12" r="10" />
+                        </svg>
+                        Overview
+                    </button>
+                    <button class="tab-btn" data-tab="users">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        Users
+                    </button>
+                    <button class="tab-btn" data-tab="errors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <path
+                                d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z">
+                            </path>
+                            <line x1="12" y1="9" x2="12" y2="13"></line>
+                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                        </svg>
+                        Errors
+                    </button>
+                    <button class="tab-btn" data-tab="cache">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+                        </svg>
+                        Cache
+                    </button>
+                    <button class="tab-btn" data-tab="feedback">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <path
+                                d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3">
+                            </path>
+                        </svg>
+                        Feedback
+                    </button>
+                    <button class="tab-btn" data-tab="metadata">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z">
+                            </path>
+                            <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                        </svg>
+                        Metadata
+                    </button>
+                    <button class="tab-btn" data-tab="optillm">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path d="M12 1v6m0 6v10"></path>
+                            <path d="m4.22 4.22 4.24 4.24m7.08 7.08 4.24 4.24"></path>
+                            <path d="M1 12h6m6 0h10"></path>
+                            <path d="m4.22 19.78 4.24-4.24m7.08-7.08 4.24-4.24"></path>
+                        </svg>
+                        <span class="tab-label-with-badge">OptiLLM<span class="new-badge">new</span></span>
+                    </button>
+                </div>
+
+                <!-- Filter Bar -->
+                <div class="filter-bar">
+                    <button class="filter-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                        </svg>
+                        Search Filter
+                    </button>
+                    <div class="time-filter">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                        Last 24 hours
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Tab Contents -->
+                <div class="tab-content active" id="overview">
+                    <!-- Top Row: Cost and Tokens Used (2 columns) -->
+                    <div class="metrics-row two-cols">
+                        <!-- Cost Card -->
+                        <div class="metric-card">
+                            <h3 class="metric-title">Cost</h3>
+                            <div class="metric-value">$0.7</div>
+                            <div class="chart-container">
+                                <canvas id="costChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Tokens Used Card -->
+                        <div class="metric-card">
+                            <h3 class="metric-title">Tokens Used</h3>
+                            <div class="metric-value">225.7K</div>
+                            <div class="chart-container">
+                                <canvas id="tokensChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Middle Row: Latency, Requests, Unique Users (3 columns) -->
+                    <div class="metrics-row three-cols">
+                        <!-- Latency Card -->
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <h3 class="metric-title">Latency</h3>
+                                <select class="metric-select">
+                                    <option>P50</option>
+                                    <option>P95</option>
+                                    <option>P99</option>
+                                </select>
+                            </div>
+                            <div class="metric-value">1481.5ms</div>
+                            <div class="chart-container">
+                                <canvas id="latencyChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Requests Card -->
+                        <div class="metric-card">
+                            <h3 class="metric-title">Requests</h3>
+                            <div class="metric-value">932</div>
+                            <div class="chart-container">
+                                <canvas id="requestsChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Unique Users Card -->
+                        <div class="metric-card">
+                            <h3 class="metric-title">Unique Users</h3>
+                            <div class="metric-value">3</div>
+                            <div class="chart-container">
+                                <canvas id="usersChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Row: Tables (2 columns) -->
+                    <div class="tables-grid">
+                        <!-- User ID Table -->
+                        <div class="data-table-card">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>User ID</th>
+                                        <th class="sortable">Requests <svg xmlns="http://www.w3.org/2000/svg" width="12"
+                                                height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                stroke-width="2">
+                                                <polyline points="6 9 12 15 18 9"></polyline>
+                                            </svg></th>
+                                        <th>Cost</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>realsiddhartha2209</td>
+                                        <td>800</td>
+                                        <td>49.16 cents</td>
+                                    </tr>
+                                    <tr>
+                                        <td>akhilmmenon666</td>
+                                        <td>122</td>
+                                        <td>22.02 cents</td>
+                                    </tr>
+                                    <tr>
+                                        <td>thushara.shenoi</td>
+                                        <td>10</td>
+                                        <td>0.38 cents</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- AI Model Table -->
+                        <div class="data-table-card">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>AI Model</th>
+                                        <th class="sortable">Requests <svg xmlns="http://www.w3.org/2000/svg" width="12"
+                                                height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                stroke-width="2">
+                                                <polyline points="6 9 12 15 18 9"></polyline>
+                                            </svg></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>gpt-4o-mini</td>
+                                        <td>360</td>
+                                    </tr>
+                                    <tr>
+                                        <td>gpt-4o</td>
+                                        <td>113</td>
+                                    </tr>
+                                    <tr>
+                                        <td>claude-sonnet-4-5</td>
+                                        <td>113</td>
+                                    </tr>
+                                    <tr>
+                                        <td>gemini-2.5-flash</td>
+                                        <td>109</td>
+                                    </tr>
+                                    <tr>
+                                        <td>claude-haiku-4-5-20251001</td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td>claude-sonnet-4-20250514</td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td>gpt-5.1</td>
+                                        <td></td>
+                                    </tr>
+                                    <tr>
+                                        <td>grok-4-latest</td>
+                                        <td>14</td>
+                                    </tr>
+                                    <tr>
+                                        <td>llama-3.3-70b-versatile</td>
+                                        <td>4</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="users">
+                    <div class="metrics-grid two-cols">
+                        <!-- Unique Users Card -->
+                        <div class="metric-card">
+                            <h3 class="metric-title">Unique Users</h3>
+                            <div class="metric-value">3</div>
+                            <div class="metric-subtitle">Data from 16 Jan to 17 Jan</div>
+                            <div class="chart-container">
+                                <canvas id="uniqueUsersChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- User ID Table -->
+                        <div class="data-table-card inline">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>User ID</th>
+                                        <th class="sortable">Requests <svg xmlns="http://www.w3.org/2000/svg" width="12"
+                                                height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                stroke-width="2">
+                                                <polyline points="6 9 12 15 18 9"></polyline>
+                                            </svg></th>
+                                        <th>Cost</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>realsiddhartha2209</td>
+                                        <td>650</td>
+                                        <td>39.78 cents</td>
+                                    </tr>
+                                    <tr>
+                                        <td>akhilmmenon666</td>
+                                        <td>84</td>
+                                        <td>12.57 cents</td>
+                                    </tr>
+                                    <tr>
+                                        <td>thushara.shenoi</td>
+                                        <td>10</td>
+                                        <td>0.38 cents</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="metrics-grid two-cols">
+                        <!-- Requests Per User Card -->
+                        <div class="metric-card">
+                            <h3 class="metric-title">Requests Per User</h3>
+                            <div class="metric-value">248</div>
+                            <div class="metric-subtitle">Data from 16 Jan to 17 Jan</div>
+                            <div class="chart-container">
+                                <canvas id="requestsPerUserChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- User Feedback Card -->
+                        <div class="metric-card">
+                            <h3 class="metric-title">User Feedback</h3>
+                            <div class="metric-subtitle">Data from 16 Jan to 17 Jan</div>
+                            <div class="empty-state">
+                                <p>No feedback data available</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="errors">
+                    <div class="metrics-grid two-cols">
+                        <!-- Error Rate Card -->
+                        <div class="metric-card">
+                            <h3 class="metric-title">Error Rate</h3>
+                            <div class="metric-value">3.6%</div>
+                            <div class="metric-subtitle">Data from 16 Jan to 17 Jan</div>
+                            <div class="chart-container">
+                                <canvas id="errorRateChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Error Count Card -->
+                        <div class="metric-card">
+                            <h3 class="metric-title">Error Count</h3>
+                            <div class="metric-value">27</div>
+                            <div class="metric-subtitle">Data from 16 Jan to 17 Jan</div>
+                            <div class="chart-container">
+                                <canvas id="errorCountChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="metrics-grid two-cols">
+                        <!-- Error Types Card -->
+                        <div class="metric-card">
+                            <h3 class="metric-title">Error Types</h3>
+                            <div class="metric-value">3</div>
+                            <div class="metric-subtitle">Data from 16 Jan to 17 Jan</div>
+                            <div class="donut-container">
+                                <canvas id="errorTypesChart"></canvas>
+                                <div class="donut-legend">
+                                    <div class="legend-item">
+                                        <span class="legend-color" style="background: #EF4444;"></span>
+                                        <span class="legend-label">4xx</span>
+                                        <span class="legend-value">27</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Rescued Requests Card -->
+                        <div class="metric-card">
+                            <h3 class="metric-title">Rescued Requests</h3>
+                            <div class="metric-subtitle">Data from 16 Jan to 17 Jan</div>
+                            <div class="chart-container">
+                                <canvas id="rescuedRequestsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="cache">
+                    <div class="metrics-grid two-cols">
+                        <!-- Cache Hits Card -->
+                        <div class="metric-card">
+                            <h3 class="metric-title">Cache Hits</h3>
+                            <div class="metric-value">0</div>
+                            <div class="metric-subtitle">Data from 16 Jan to 17 Jan</div>
+                            <div class="chart-container">
+                                <canvas id="cacheHitsChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Cache Speedup Card -->
+                        <div class="metric-card">
+                            <h3 class="metric-title">Cache Speedup</h3>
+                            <div class="metric-subtitle">Data from 16 Jan to 17 Jan</div>
+                            <div class="gauge-container">
+                                <canvas id="cacheSpeedupGauge"></canvas>
+                                <div class="gauge-info">
+                                    <span class="gauge-label">Avg Cache Latency</span>
+                                    <span class="gauge-value">0ms</span>
+                                </div>
+                                <div class="gauge-percent">0%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="metrics-grid two-cols">
+                        <!-- Cache Hit Rate Card -->
+                        <div class="metric-card">
+                            <h3 class="metric-title">Cache Hit Rate</h3>
+                            <div class="metric-value">0%</div>
+                            <div class="metric-subtitle">Data from 16 Jan to 17 Jan</div>
+                            <div class="chart-container">
+                                <canvas id="cacheHitRateChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Cache Savings Card -->
+                        <div class="metric-card">
+                            <h3 class="metric-title">Cache Savings</h3>
+                            <div class="metric-value">$0</div>
+                            <div class="metric-subtitle">Data from 16 Jan to 17 Jan</div>
+                            <div class="chart-container">
+                                <canvas id="cacheSavingsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="feedback">
+                    <div class="empty-state-full">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.5">
+                            <path
+                                d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3">
+                            </path>
+                        </svg>
+                        <h3>No Feedback Data</h3>
+                        <p>Feedback data will appear here once available</p>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="metadata">
+                    <div class="empty-state-full">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.5">
+                            <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z">
+                            </path>
+                            <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                        </svg>
+                        <h3>No Metadata Available</h3>
+                        <p>Metadata will be displayed once logs contain metadata information</p>
+                    </div>
+                </div>
+
+                <!-- OptiLLM Tab -->
+                <div class="tab-content" id="optillm">
+                    <!-- Tradeoff Sliders Section -->
+                    <div class="optillm-header">
+                        <div class="tradeoff-title">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="4" y1="21" x2="4" y2="14"></line>
+                                <line x1="4" y1="10" x2="4" y2="3"></line>
+                                <line x1="12" y1="21" x2="12" y2="12"></line>
+                                <line x1="12" y1="8" x2="12" y2="3"></line>
+                                <line x1="20" y1="21" x2="20" y2="16"></line>
+                                <line x1="20" y1="12" x2="20" y2="3"></line>
+                                <line x1="1" y1="14" x2="7" y2="14"></line>
+                                <line x1="9" y1="8" x2="15" y2="8"></line>
+                                <line x1="17" y1="16" x2="23" y2="16"></line>
+                            </svg>
+                            <span>Optimization Priorities</span>
+                            <span class="tradeoff-hint">Adjust sliders to find your ideal tradeoff. Values are
+                                linked.</span>
+                        </div>
+                        <div class="tradeoff-sliders">
+                            <div class="slider-group" data-slider="cost">
+                                <div class="slider-header">
+                                    <label>💰 Cost Efficiency</label>
+                                    <span class="slider-value" id="cost-value">50%</span>
+                                </div>
+                                <input type="range" id="cost-slider" class="tradeoff-slider cost-slider" min="10"
+                                    max="90" value="50">
+                                <div class="slider-labels">
+                                    <span>Low Priority</span>
+                                    <span>High Priority</span>
+                                </div>
+                            </div>
+                            <div class="slider-group" data-slider="quality">
+                                <div class="slider-header">
+                                    <label>⭐ Quality</label>
+                                    <span class="slider-value" id="quality-value">50%</span>
+                                </div>
+                                <input type="range" id="quality-slider" class="tradeoff-slider quality-slider" min="10"
+                                    max="90" value="50">
+                                <div class="slider-labels">
+                                    <span>Low Priority</span>
+                                    <span>High Priority</span>
+                                </div>
+                            </div>
+                            <div class="slider-group" data-slider="performance">
+                                <div class="slider-header">
+                                    <label>⚡ Performance</label>
+                                    <span class="slider-value" id="performance-value">50%</span>
+                                </div>
+                                <input type="range" id="performance-slider" class="tradeoff-slider performance-slider"
+                                    min="10" max="90" value="50">
+                                <div class="slider-labels">
+                                    <span>Low Priority</span>
+                                    <span>High Priority</span>
+                                </div>
+                            </div>
+                            <div class="slider-group" data-slider="governance">
+                                <div class="slider-header">
+                                    <label>🛡️ Governance</label>
+                                    <span class="slider-value" id="governance-value">50%</span>
+                                </div>
+                                <input type="range" id="governance-slider" class="tradeoff-slider governance-slider"
+                                    min="10" max="90" value="50">
+                                <div class="slider-labels">
+                                    <span>Low Priority</span>
+                                    <span>High Priority</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tradeoff-budget">
+                            <span class="budget-label">Priority Budget:</span>
+                            <div class="budget-bar">
+                                <div class="budget-fill" id="budget-fill"></div>
+                            </div>
+                            <span class="budget-value" id="budget-value">200 / 200</span>
+                        </div>
+                    </div>
+
+                    <!-- KPI Summary Row -->
+                    <div class="optillm-kpi-section">
+                        <div class="kpi-section-header">
+                            <span class="kpi-section-title">Key Performance Indicators</span>
+                            <button class="kpi-selector-btn" id="kpiSelectorBtn">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                    <path
+                                        d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+                                    </path>
+                                </svg>
+                                KPIs
+                                <svg class="chevron" xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </button>
+                            <!-- KPI Selector Dropdown -->
+                            <div class="kpi-selector-panel" id="kpiSelectorPanel">
+                                <div class="kpi-category-section" data-category="cost">
+                                    <div class="kpi-category-header">💰 Cost</div>
+                                    <div class="kpi-option selected" data-kpi="cost-per-100-tokens">
+                                        <span class="kpi-radio"></span>
+                                        <span>Cost per 100 tokens</span>
+                                    </div>
+                                    <div class="kpi-option" data-kpi="cost-savings-potential">
+                                        <span class="kpi-radio"></span>
+                                        <span>Cost Savings Potential</span>
+                                    </div>
+                                    <div class="kpi-option" data-kpi="token-efficiency">
+                                        <span class="kpi-radio"></span>
+                                        <span>Token Efficiency</span>
+                                    </div>
+                                    <div class="kpi-option" data-kpi="cost-variance">
+                                        <span class="kpi-radio"></span>
+                                        <span>Cost Variance</span>
+                                    </div>
+                                </div>
+                                <div class="kpi-category-section" data-category="performance">
+                                    <div class="kpi-category-header">⚡ Performance</div>
+                                    <div class="kpi-option selected" data-kpi="p95-latency">
+                                        <span class="kpi-radio"></span>
+                                        <span>P95 Latency</span>
+                                    </div>
+                                    <div class="kpi-option" data-kpi="p50-latency">
+                                        <span class="kpi-radio"></span>
+                                        <span>P50 Latency</span>
+                                    </div>
+                                    <div class="kpi-option" data-kpi="throughput">
+                                        <span class="kpi-radio"></span>
+                                        <span>Throughput</span>
+                                    </div>
+                                    <div class="kpi-option" data-kpi="ttft">
+                                        <span class="kpi-radio"></span>
+                                        <span>Time to First Token</span>
+                                    </div>
+                                </div>
+                                <div class="kpi-category-section" data-category="quality">
+                                    <div class="kpi-category-header">⭐ Quality</div>
+                                    <div class="kpi-option selected" data-kpi="privacy-score">
+                                        <span class="kpi-radio"></span>
+                                        <span>Privacy Score</span>
+                                    </div>
+                                    <div class="kpi-option" data-kpi="response-completeness">
+                                        <span class="kpi-radio"></span>
+                                        <span>Response Completeness</span>
+                                    </div>
+                                    <div class="kpi-option" data-kpi="semantic-similarity">
+                                        <span class="kpi-radio"></span>
+                                        <span>Semantic Similarity</span>
+                                    </div>
+                                    <div class="kpi-option" data-kpi="truncation-rate">
+                                        <span class="kpi-radio"></span>
+                                        <span>Truncation Rate</span>
+                                    </div>
+                                </div>
+                                <div class="kpi-category-section" data-category="governance">
+                                    <div class="kpi-category-header">🛡️ Governance</div>
+                                    <div class="kpi-option selected" data-kpi="guardrail-roi">
+                                        <span class="kpi-radio"></span>
+                                        <span>Guardrail ROI</span>
+                                    </div>
+                                    <div class="kpi-option" data-kpi="pii-exposure-risk">
+                                        <span class="kpi-radio"></span>
+                                        <span>PII Exposure Risk</span>
+                                    </div>
+                                    <div class="kpi-option" data-kpi="compliance-rate">
+                                        <span class="kpi-radio"></span>
+                                        <span>Compliance Rate</span>
+                                    </div>
+                                    <div class="kpi-option" data-kpi="audit-trail-score">
+                                        <span class="kpi-radio"></span>
+                                        <span>Audit Trail Score</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="optillm-kpi-row">
+                            <div class="kpi-card" id="kpi-cost" data-category="cost">
+                                <div class="kpi-label">Cost per 100 tokens</div>
+                                <div class="kpi-value">$0.0032</div>
+                                <div class="kpi-delta positive">↓ 18% vs baseline</div>
+                            </div>
+                            <div class="kpi-card" id="kpi-performance" data-category="performance">
+                                <div class="kpi-label">P95 Latency</div>
+                                <div class="kpi-value">1,842ms</div>
+                                <div class="kpi-delta negative">↑ 320ms vs baseline</div>
+                            </div>
+                            <div class="kpi-card" id="kpi-quality" data-category="quality">
+                                <div class="kpi-label">Privacy Score</div>
+                                <div class="kpi-value">94.2</div>
+                                <div class="kpi-delta positive">↑ 8.5 vs baseline</div>
+                            </div>
+                            <div class="kpi-card" id="kpi-governance" data-category="governance">
+                                <div class="kpi-label">Guardrail ROI</div>
+                                <div class="kpi-value">$127</div>
+                                <div class="kpi-delta positive">↑ 42% vs baseline</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Content: Chart + Recommendation -->
+                    <div class="optillm-main">
+                        <!-- Pareto Chart -->
+                        <div class="optillm-chart-container">
+                            <div class="chart-header">
+                                <h3>Cost vs Quality Tradeoff</h3>
+                                <div class="chart-controls">
+                                    <label class="toggle-label">
+                                        <input type="checkbox" id="showSafetyOverlay">
+                                        <span>Overlay Safety</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="pareto-chart-wrapper">
+                                <canvas id="paretoChart"></canvas>
+                            </div>
+                            <div class="chart-legend">
+                                <span class="legend-item"><span class="dot pareto"></span> Pareto Optimal</span>
+                                <span class="legend-item"><span class="dot non-pareto"></span> Non-Optimal</span>
+                                <span class="legend-item"><span class="dot current"></span> Current Config</span>
+                            </div>
+                        </div>
+
+                        <!-- Recommendation Panel -->
+                        <div class="optillm-recommendation">
+                            <div class="recommendation-header">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2">
+                                    <polygon
+                                        points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+                                    </polygon>
+                                </svg>
+                                <span>Optimization Insight</span>
+                            </div>
+                            <div class="recommendation-body">
+                                <div class="recommendation-summary">
+                                    <p class="summary-label">For summarization tasks (&lt;200 tokens):</p>
+                                    <div class="model-comparison">
+                                        <div class="model-from">
+                                            <span class="model-label">Current</span>
+                                            <span class="model-name">gpt-4o</span>
+                                        </div>
+                                        <div class="comparison-arrow">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                                <polyline points="12 5 19 12 12 19"></polyline>
+                                            </svg>
+                                        </div>
+                                        <div class="model-to">
+                                            <span class="model-label">Recommended</span>
+                                            <span class="model-name recommended">Ideal Router</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="impact-metrics">
+                                    <div class="impact-item savings">
+                                        <span class="impact-value">-23%</span>
+                                        <span class="impact-label">Cost Savings</span>
+                                    </div>
+                                    <div class="impact-item improvement">
+                                        <span class="impact-value">+5.2</span>
+                                        <span class="impact-label">Quality Score</span>
+                                    </div>
+                                    <div class="impact-item neutral">
+                                        <span class="impact-value">~0%</span>
+                                        <span class="impact-label">Refusal Rate</span>
+                                    </div>
+                                </div>
+                                <div class="recommendation-actions">
+                                    <button class="btn-secondary">View Details</button>
+                                    <button class="btn-primary">Apply Recommendation</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Replay Inspector -->
+                    <div class="optillm-replay">
+                        <div class="replay-header">
+                            <h3>Replay Inspector</h3>
+                            <button class="expand-btn" id="toggleReplayTable">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="replay-table-container" id="replayTableContainer">
+                            <table class="replay-table">
+                                <thead>
+                                    <tr>
+                                        <th>Prompt Snippet</th>
+                                        <th>Original Model</th>
+                                        <th>Replayed Model</th>
+                                        <th>Cost Δ</th>
+                                        <th>Quality Δ</th>
+                                        <th>Refusal Δ</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="replay-table-body">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Diff Modal (hidden by default) -->
+                    <div class="diff-modal" id="diffModal">
+                        <div class="diff-modal-content">
+                            <div class="diff-modal-header">
+                                <h3>Response Comparison</h3>
+                                <button class="close-modal" id="closeDiffModal">×</button>
+                            </div>
+                            <div class="diff-modal-body">
+                                <div class="diff-column">
+                                    <h4>Original Response</h4>
+                                    <div class="diff-content" id="originalResponse"></div>
+                                </div>
+                                <div class="diff-column">
+                                    <h4>Replayed Response</h4>
+                                    <div class="diff-content" id="replayedResponse"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Logs View -->
+            <div id="logs-view" class="view section-view">
+                <div class="page-header">
+                    <h1 class="page-title">Logs</h1>
+                    <div class="header-actions">
+                        <button class="action-btn refresh-btn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M23 4v6h-6"></path>
+                                <path d="M1 20v-6h6"></path>
+                                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                            </svg>
+                        </button>
+                        <div class="search-box">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <input type="text" placeholder="Search Filter">
+                        </div>
+                        <div class="time-filter">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                            Last 24 hours
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </div>
+                        <div class="toggle-group">
+                            <button class="toggle-btn active">Logs</button>
+                            <button class="toggle-btn">Traces</button>
+                        </div>
+                        <button class="export-btn-outline">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            Export
+                        </button>
+                    </div>
+                </div>
+
+                <div class="logs-table-container">
+                    <table class="logs-table">
+                        <thead>
+                            <tr>
+                                <th>TIMESTAMP</th>
+                                <th>MODEL</th>
+                                <th>PATH</th>
+                                <th>USER</th>
+                                <th>TOKENS (COST)</th>
+                                <th>STATUS</th>
+                                <th>SCORE</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="logs-table-body">
+                            <!-- Rows will be populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pagination">
+                    <button class="page-arrow" disabled>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                    </button>
+                    <div class="page-numbers">
+                        <button class="page-num active">1</button>
+                        <button class="page-num">2</button>
+                        <button class="page-num">3</button>
+                        <button class="page-num">4</button>
+                        <button class="page-num">5</button>
+                        <span class="page-dots">...</span>
+                        <button class="page-num">19</button>
+                    </div>
+                    <button class="page-arrow">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Exports View -->
+            <div id="exports-view" class="view section-view">
+                <div class="page-header">
+                    <h1 class="page-title">Log Exports</h1>
+                    <button class="request-data-btn">Request Data</button>
+                </div>
+
+                <div class="search-bar-full">
+                    <input type="text" placeholder="Search">
+                    <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </div>
+
+                <div class="exports-table-container">
+                    <table class="exports-table">
+                        <thead>
+                            <tr>
+                                <th>EXPORT NAME</th>
+                                <th>CREATED BY</th>
+                                <th>CREATED ON</th>
+                                <th>FIELDS</th>
+                                <th>TOTAL RECORDS</th>
+                                <th>STATUS</th>
+                                <th>ACTION</th>
+                            </tr>
+                        </thead>
+                        <tbody id="exports-table-body">
+                            <!-- Rows will be populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Model Catalog View -->
+            <div id="model-catalog-view" class="view section-view">
+                <div class="page-header">
+                    <h1 class="page-title">Model Catalog</h1>
+                </div>
+
+                <!-- Catalog Tabs -->
+                <div class="catalog-tabs">
+                    <button class="catalog-tab active">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                            <line x1="8" y1="21" x2="16" y2="21"></line>
+                            <line x1="12" y1="17" x2="12" y2="21"></line>
+                        </svg>
+                        AI Providers
+                    </button>
+                    <button class="catalog-tab">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <path
+                                d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+                            </path>
+                        </svg>
+                        Models
+                    </button>
+                </div>
+
+                <!-- Search and Filter Bar -->
+                <div class="catalog-toolbar">
+                    <div class="catalog-search">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" placeholder="Search">
+                    </div>
+                    <div class="catalog-actions">
+                        <select class="catalog-filter">
+                            <option>Filter by All AI Providers</option>
+                            <option>OpenAI</option>
+                            <option>Anthropic</option>
+                            <option>Google</option>
+                            <option>AWS</option>
+                        </select>
+                        <button class="add-provider-btn">Add Provider</button>
+                    </div>
+                </div>
+
+                <!-- Providers Table -->
+                <div class="catalog-table-container">
+                    <table class="catalog-table">
+                        <thead>
+                            <tr>
+                                <th>NAME</th>
+                                <th>SLUG</th>
+                                <th>CREATED BY</th>
+                                <th>CREATED</th>
+                                <th>BUDGET LIMIT</th>
+                                <th>STATUS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="providers-table-body">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
