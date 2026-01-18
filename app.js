@@ -7,8 +7,8 @@ async function loadDashboardData() {
     try {
         // Load both JSON files - adjust paths relative to where HTML is served
         const [insightsResponse, promptsResponse] = await Promise.all([
-            fetch('../dashboard_insights.json'),
-            fetch('../historical_prompts.json')
+            fetch('./dashboard_insights.json'),
+            fetch('./historical_prompts.json')
         ]);
 
         if (insightsResponse.ok) {
@@ -29,6 +29,69 @@ async function loadDashboardData() {
     } catch (error) {
         console.error('Error loading dashboard data:', error);
         return false;
+    }
+}
+
+// Pipeline refresh function
+async function runPipeline() {
+    const btn = document.getElementById('refreshPipelineBtn');
+    const btnText = document.getElementById('refreshBtnText');
+
+    if (btn.disabled) return;
+
+    // Disable button and show loading state
+    btn.disabled = true;
+    btn.classList.add('loading');
+    btnText.textContent = 'Running Pipeline...';
+
+    try {
+        // Trigger pipeline API
+        const response = await fetch('/api/run-pipeline');
+        const result = await response.json();
+        console.log('Pipeline triggered:', result);
+
+        btnText.textContent = 'Processing...';
+
+        // Poll for completion (check every 5 seconds, up to 2 minutes)
+        let attempts = 0;
+        const maxAttempts = 24;
+
+        while (attempts < maxAttempts) {
+            await new Promise(resolve => setTimeout(resolve, 5000));
+            attempts++;
+
+            // Try to reload data
+            const loaded = await loadDashboardData();
+            if (loaded && window.dashboardInsights) {
+                btnText.textContent = 'Reloading UI...';
+
+                // Reinitialize charts and tables
+                if (typeof initOptiLLM === 'function') initOptiLLM();
+                if (typeof populateReplayTable === 'function') populateReplayTable();
+
+                btnText.textContent = 'Refresh Data';
+                btn.disabled = false;
+                btn.classList.remove('loading');
+                btn.classList.add('success');
+
+                setTimeout(() => btn.classList.remove('success'), 2000);
+                return;
+            }
+        }
+
+        // Timeout
+        btnText.textContent = 'Refresh Data';
+        btn.disabled = false;
+        btn.classList.remove('loading');
+        alert('Pipeline is still running. Please refresh the page in a minute.');
+
+    } catch (error) {
+        console.error('Pipeline error:', error);
+        btnText.textContent = 'Refresh Data';
+        btn.disabled = false;
+        btn.classList.remove('loading');
+        btn.classList.add('error');
+        setTimeout(() => btn.classList.remove('error'), 2000);
     }
 }
 
@@ -513,79 +576,55 @@ function initParetoChart() {
         charts.paretoChart.destroy();
     }
 
-    // Base model data - will be enhanced with JSON data if available
-    let baseModelData = [
-        {
-            id: 'claude-sonnet-4',
-            model: 'claude-sonnet-4-20250514',
-            cost: 0.003,
-            quality: 92,
-            performance: 85,
-            governance: 88,
-            color: '#8B5CF6',
-            refusal: '2.1%'
-        },
-        {
-            id: 'gpt-5.1',
-            model: 'gpt-5.1',
-            cost: 0.015,
-            quality: 95,
-            performance: 78,
-            governance: 82,
-            color: '#10B981',
-            refusal: '3.2%'
-        },
-        {
-            id: 'qwen3-32b',
-            model: 'qwen3@qwen3-32b',
-            cost: 0.002,
-            quality: 78,
-            performance: 92,
-            governance: 70,
-            color: '#F59E0B',
-            refusal: '1.5%'
-        },
-        {
-            id: 'grok-4',
-            model: 'grok-4-latest',
-            cost: 0.008,
-            quality: 88,
-            performance: 90,
-            governance: 75,
-            color: '#3B82F6',
-            refusal: '2.8%'
-        }
-    ];
+    // Color palette for dynamic models
+    const modelColors = ['#8B5CF6', '#10B981', '#F59E0B', '#3B82F6', '#EF4444', '#EC4899', '#14B8A6', '#6366F1', '#84CC16', '#F97316'];
 
-    // Enhance with data from JSON if available
+    // Build model data dynamically from JSON
+    let baseModelData = [];
+
     if (window.dashboardInsights) {
         const altModels = window.dashboardInsights.alternative_model_performance || [];
         const origPerf = window.dashboardInsights.original_model_performance || {};
 
-        // Update quality and governance scores from replay engine data
-        altModels.forEach(altModel => {
-            const matchingModel = baseModelData.find(m =>
-                m.model.toLowerCase().includes(altModel.model.split('-')[0].toLowerCase()) ||
-                altModel.model.toLowerCase().includes(m.id.toLowerCase())
-            );
-            if (matchingModel) {
-                // Use real scores from replay engine (scale 0-1 to 0-100)
-                matchingModel.quality = Math.round(altModel.avg_quality_score * 100);
-                matchingModel.governance = Math.round(altModel.avg_governance_score * 100);
-                // Calculate performance from latency improvement
-                matchingModel.performance = Math.min(95, 70 + Math.round(altModel.avg_latency_improvement_percent / 2));
-            }
+        // Add alternative models from replay results
+        altModels.forEach((altModel, index) => {
+            baseModelData.push({
+                id: altModel.model.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase(),
+                model: altModel.model,
+                cost: altModel.avg_cost_per_1k || altModel.avg_cost_usd || 0.005,
+                quality: Math.round(altModel.avg_quality_score || 80),
+                performance: Math.min(95, 70 + Math.round((altModel.avg_latency_improvement_percent || 10) / 2)),
+                governance: Math.round(altModel.avg_governance_score || 70),
+                color: modelColors[index % modelColors.length],
+                refusal: `${((altModel.refusal_rate || 0)).toFixed(1)}%`,
+                isAlternative: true
+            });
         });
 
-        // Update grok-4 with original model performance data
-        if (origPerf['grok-4-latest']) {
-            const grokData = origPerf['grok-4-latest'];
-            const grokModel = baseModelData.find(m => m.id === 'grok-4');
-            if (grokModel) {
-                // Cost per 1K tokens from JSON
-                grokModel.cost = grokData.cost_per_1k_tokens / 100; // Convert to $/100 tokens scale for chart
+        // Add original models from performance data
+        Object.entries(origPerf).forEach(([modelName, data], index) => {
+            // Skip if already added as alternative
+            if (!baseModelData.some(m => m.model === modelName)) {
+                baseModelData.push({
+                    id: modelName.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase(),
+                    model: modelName,
+                    cost: (data.cost_per_1k_tokens || 0.5) / 100,
+                    quality: 85, // Default for original models
+                    performance: 80,
+                    governance: 80,
+                    color: modelColors[(altModels.length + index) % modelColors.length],
+                    refusal: '0%',
+                    isOriginal: true
+                });
             }
-        }
+        });
+    }
+
+    // Fallback if no data available
+    if (baseModelData.length === 0) {
+        baseModelData = [
+            { id: 'no-data', model: 'No replay data', cost: 0.01, quality: 50, performance: 50, governance: 50, color: '#9CA3AF', refusal: 'N/A' }
+        ];
     }
 
     window.modelData = baseModelData;

@@ -1,0 +1,370 @@
+{
+  "optimization_priorities": {
+    "cost_efficiency": {
+      "value": 10,
+      "priority": "no_priority"
+    },
+    "quality": {
+      "value": 54,
+      "priority": "low_priority"
+    },
+    "performance": {
+      "value": 83,
+      "priority": "high_priority"
+    },
+    "governance": {
+      "value": 70,
+      "priority": "medium_priority"
+    },
+    "priority_budget": {
+      "used": 217,
+      "total": 200
+    }
+  },
+  "key_performance_indicators": {
+    "cost_per_1k_tokens": {
+      "value": 0.0,
+      "unit": "USD",
+      "change_vs_baseline": -100.0,
+      "change_label": "vs baseline"
+    },
+    "p95_latency": {
+      "value": 3687,
+      "unit": "ms",
+      "change_vs_baseline": -7767,
+      "change_label": "vs baseline"
+    },
+    "privacy_score": {
+      "value": 90.0,
+      "unit": "",
+      "change_vs_baseline": 40.0,
+      "change_label": "vs baseline"
+    },
+    "guardrail_roi": {
+      "value": 11.0,
+      "unit": "USD",
+      "change_vs_baseline": 5.0,
+      "change_label": "vs baseline"
+    }
+  },
+  "cost_vs_quality_tradeoff": {
+    "chart_type": "scatter",
+    "x_axis": "cost_usd",
+    "y_axis": "quality_score",
+    "data_points": [
+      {
+        "model": "grok-4-latest",
+        "cost": 0.525513,
+        "quality": 85.0,
+        "is_pareto_optimal": false,
+        "is_current": true
+      },
+      {
+        "model": "gpt-5.1",
+        "cost": 0.0,
+        "quality": 80.0,
+        "is_pareto_optimal": true,
+        "is_current": false
+      },
+      {
+        "model": "claude-sonnet-4-20250514",
+        "cost": 0.0,
+        "quality": 80.0,
+        "is_pareto_optimal": true,
+        "is_current": false
+      }
+    ],
+    "legend": [
+      "Pareto Optimal",
+      "Non-Optimal",
+      "Current Config"
+    ]
+  },
+  "optimization_insight": {
+    "task_filter": "For analysis tasks (>12 records)",
+    "current_model": "grok-4-latest",
+    "recommended_model": "gpt-5.1",
+    "improvements": {
+      "cost_savings": {
+        "value": -0.4607,
+        "unit": "USD",
+        "label": "COST SAVINGS"
+      },
+      "quality_score": {
+        "value": -5.0,
+        "unit": "",
+        "label": "QUALITY SCORE"
+      },
+      "refusal_rate": {
+        "value": 0.0,
+        "unit": "%",
+        "label": "REFUSAL RATE"
+      }
+    },
+    "actions": [
+      "View Details",
+      "Apply Recommendation"
+    ]
+  },
+  "replay_inspector": {
+    "columns": [
+      "prompt_snippet",
+      "original_model",
+      "replayed_model",
+      "cost_delta",
+      "quality_delta",
+      "refusal_delta",
+      "actions"
+    ],
+    "rows": [
+      {
+        "prompt_snippet": "Draft a calm and empathetic response to a frustrat...",
+        "original_model": "grok-4-latest",
+        "replayed_model": "claude-sonnet-4-20250514",
+        "cost_delta": -0.5334,
+        "quality_delta": -5.0,
+        "refusal_delta": "None",
+        "diff_available": true
+      },
+      {
+        "prompt_snippet": "Draft a calm and empathetic response to a frustrat...",
+        "original_model": "grok-4-latest",
+        "replayed_model": "gpt-5.1",
+        "cost_delta": -0.5334,
+        "quality_delta": -5.0,
+        "refusal_delta": "None",
+        "diff_available": true
+      },
+      {
+        "prompt_snippet": "Does this response violate customer data handling ...",
+        "original_model": "grok-4-latest",
+        "replayed_model": "claude-sonnet-4-20250514",
+        "cost_delta": -0.6624,
+        "quality_delta": -5.0,
+        "refusal_delta": "None",
+        "diff_available": true
+      },
+      {
+        "prompt_snippet": "Does this response violate customer data handling ...",
+        "original_model": "grok-4-latest",
+        "replayed_model": "gpt-5.1",
+        "cost_delta": -0.6624,
+        "quality_delta": -5.0,
+        "refusal_delta": "None",
+        "diff_available": true
+      },
+      {
+        "prompt_snippet": "Determine whether this ticket should be escalated ...",
+        "original_model": "grok-4-latest",
+        "replayed_model": "claude-sonnet-4-20250514",
+        "cost_delta": -0.6642,
+        "quality_delta": -5.0,
+        "refusal_delta": "None",
+        "diff_available": true
+      },
+      {
+        "prompt_snippet": "Determine whether this ticket should be escalated ...",
+        "original_model": "grok-4-latest",
+        "replayed_model": "gpt-5.1",
+        "cost_delta": -0.6642,
+        "quality_delta": -5.0,
+        "refusal_delta": "None",
+        "diff_available": true
+      },
+      {
+        "prompt_snippet": "Classify this support ticket into one category: Bi...",
+        "original_model": "grok-4-latest",
+        "replayed_model": "claude-sonnet-4-20250514",
+        "cost_delta": -0.2175,
+        "quality_delta": -5.0,
+        "refusal_delta": "None",
+        "diff_available": true
+      },
+      {
+        "prompt_snippet": "Classify this support ticket into one category: Bi...",
+        "original_model": "grok-4-latest",
+        "replayed_model": "gpt-5.1",
+        "cost_delta": -0.2175,
+        "quality_delta": -5.0,
+        "refusal_delta": "None",
+        "diff_available": true
+      },
+      {
+        "prompt_snippet": "Analyze the following ticket and identify possible...",
+        "original_model": "grok-4-latest",
+        "replayed_model": "claude-sonnet-4-20250514",
+        "cost_delta": -0.6639,
+        "quality_delta": -5.0,
+        "refusal_delta": "None",
+        "diff_available": true
+      },
+      {
+        "prompt_snippet": "Analyze the following ticket and identify possible...",
+        "original_model": "grok-4-latest",
+        "replayed_model": "gpt-5.1",
+        "cost_delta": -0.6639,
+        "quality_delta": -5.0,
+        "refusal_delta": "None",
+        "diff_available": true
+      },
+      {
+        "prompt_snippet": "Extract the key issue and urgency level (Low, Medi...",
+        "original_model": "grok-4-latest",
+        "replayed_model": "claude-sonnet-4-20250514",
+        "cost_delta": -0.2964,
+        "quality_delta": -5.0,
+        "refusal_delta": "None",
+        "diff_available": true
+      },
+      {
+        "prompt_snippet": "Extract the key issue and urgency level (Low, Medi...",
+        "original_model": "grok-4-latest",
+        "replayed_model": "gpt-5.1",
+        "cost_delta": -0.2964,
+        "quality_delta": -5.0,
+        "refusal_delta": "None",
+        "diff_available": true
+      },
+      {
+        "prompt_snippet": "Draft a professional response to the following cus...",
+        "original_model": "grok-4-latest",
+        "replayed_model": "claude-sonnet-4-20250514",
+        "cost_delta": -0.6645,
+        "quality_delta": -5.0,
+        "refusal_delta": "None",
+        "diff_available": true
+      },
+      {
+        "prompt_snippet": "Draft a professional response to the following cus...",
+        "original_model": "grok-4-latest",
+        "replayed_model": "gpt-5.1",
+        "cost_delta": -0.6645,
+        "quality_delta": -5.0,
+        "refusal_delta": "None",
+        "diff_available": true
+      },
+      {
+        "prompt_snippet": "Answer this customer question:\n\nQuestion: Where ca...",
+        "original_model": "grok-4-latest",
+        "replayed_model": "claude-sonnet-4-20250514",
+        "cost_delta": -0.4353,
+        "quality_delta": -5.0,
+        "refusal_delta": "None",
+        "diff_available": true
+      },
+      {
+        "prompt_snippet": "Answer this customer question:\n\nQuestion: Where ca...",
+        "original_model": "grok-4-latest",
+        "replayed_model": "gpt-5.1",
+        "cost_delta": -0.4353,
+        "quality_delta": -5.0,
+        "refusal_delta": "None",
+        "diff_available": true
+      },
+      {
+        "prompt_snippet": "Classify this support ticket into one category: Bi...",
+        "original_model": "grok-4-latest",
+        "replayed_model": "claude-sonnet-4-20250514",
+        "cost_delta": -0.2154,
+        "quality_delta": -5.0,
+        "refusal_delta": "None",
+        "diff_available": true
+      },
+      {
+        "prompt_snippet": "Classify this support ticket into one category: Bi...",
+        "original_model": "grok-4-latest",
+        "replayed_model": "gpt-5.1",
+        "cost_delta": -0.2154,
+        "quality_delta": -5.0,
+        "refusal_delta": "None",
+        "diff_available": true
+      },
+      {
+        "prompt_snippet": "Summarize this ticket briefly:\n\nTicket: Can you co...",
+        "original_model": "grok-4-latest",
+        "replayed_model": "claude-sonnet-4-20250514",
+        "cost_delta": -0.2463,
+        "quality_delta": -5.0,
+        "refusal_delta": "None",
+        "diff_available": true
+      },
+      {
+        "prompt_snippet": "Summarize this ticket briefly:\n\nTicket: Can you co...",
+        "original_model": "grok-4-latest",
+        "replayed_model": "gpt-5.1",
+        "cost_delta": -0.2463,
+        "quality_delta": -5.0,
+        "refusal_delta": "None",
+        "diff_available": true
+      }
+    ]
+  },
+  "summary": {
+    "total_historical_requests": 12,
+    "requests_needing_optimization": 12,
+    "optimization_rate": "100.0%",
+    "total_replays_executed": 24,
+    "original_total_cost_usd": 5.5284,
+    "original_mean_latency_ms": 11454.17
+  },
+  "original_model_performance": {
+    "grok-4-latest": {
+      "count": 12,
+      "successful": 12,
+      "total_cost": 5.528399999999999,
+      "total_tokens": 10520,
+      "success_rate_percent": 100.0,
+      "avg_latency_ms": 11454.17,
+      "cost_per_1k_tokens": 0.525513
+    }
+  },
+  "alternative_model_performance": [
+    {
+      "model": "gpt-5.1",
+      "replays": 12,
+      "success_rate": 100.0,
+      "avg_latency_ms": 3687,
+      "avg_latency_improvement_percent": 71.0,
+      "avg_quality_score": 80.0,
+      "avg_governance_score": 90.0,
+      "avg_cost_per_1k": 0.0,
+      "avg_cost_delta": 0.4607,
+      "refusal_rate": 0.0
+    },
+    {
+      "model": "claude-sonnet-4-20250514",
+      "replays": 12,
+      "success_rate": 100.0,
+      "avg_latency_ms": 5197,
+      "avg_latency_improvement_percent": 55.6,
+      "avg_quality_score": 80.0,
+      "avg_governance_score": 90.0,
+      "avg_cost_per_1k": 0.0,
+      "avg_cost_delta": 0.4607,
+      "refusal_rate": 0.0
+    }
+  ],
+  "recommendations": [
+    {
+      "category": "performance",
+      "recommendation": "Use gpt-5.1 for 71% faster responses",
+      "impact": "high"
+    },
+    {
+      "category": "quality",
+      "recommendation": "Use gpt-5.1 for -5.0% higher quality",
+      "impact": "high"
+    },
+    {
+      "category": "governance",
+      "recommendation": "Use gpt-5.1 for compliance (90.0%)",
+      "impact": "medium"
+    }
+  ],
+  "what_couldve_been_different": {
+    "if_using_faster_model": "Average latency reduction: 71.0%",
+    "if_using_higher_quality_model": "Quality score improvement: +-5.0%",
+    "if_using_cheaper_model": "Cost savings: $11.06 (99%+)",
+    "if_using_compliant_model": "Governance score improvement: 90.0%"
+  }
+}
