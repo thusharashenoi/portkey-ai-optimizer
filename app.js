@@ -1,5 +1,42 @@
+// ===== Data Storage =====
+window.dashboardInsights = null;
+window.historicalPrompts = null;
+
+// ===== Data Loading Functions =====
+async function loadDashboardData() {
+    try {
+        // Load both JSON files - adjust paths relative to where HTML is served
+        const [insightsResponse, promptsResponse] = await Promise.all([
+            fetch('../dashboard_insights.json'),
+            fetch('../historical_prompts.json')
+        ]);
+
+        if (insightsResponse.ok) {
+            window.dashboardInsights = await insightsResponse.json();
+            console.log('Dashboard insights loaded:', window.dashboardInsights.summary);
+        } else {
+            console.warn('Could not load dashboard_insights.json');
+        }
+
+        if (promptsResponse.ok) {
+            window.historicalPrompts = await promptsResponse.json();
+            console.log('Historical prompts loaded:', window.historicalPrompts.metadata);
+        } else {
+            console.warn('Could not load historical_prompts.json');
+        }
+
+        return true;
+    } catch (error) {
+        console.error('Error loading dashboard data:', error);
+        return false;
+    }
+}
+
 // ===== Navigation & Initialization =====
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', async function () {
+    // Load JSON data first
+    await loadDashboardData();
+
     initViewNavigation();
     initTabs();
     initCharts();
@@ -476,9 +513,8 @@ function initParetoChart() {
         charts.paretoChart.destroy();
     }
 
-    // 4 specific models with their characteristics
-    // cost: $/100 tokens, quality: score 0-100, performance: latency score, governance: safety score
-    window.modelData = [
+    // Base model data - will be enhanced with JSON data if available
+    let baseModelData = [
         {
             id: 'claude-sonnet-4',
             model: 'claude-sonnet-4-20250514',
@@ -491,7 +527,7 @@ function initParetoChart() {
         },
         {
             id: 'gpt-5.1',
-            model: 'GPT 5.1',
+            model: 'gpt-5.1',
             cost: 0.015,
             quality: 95,
             performance: 78,
@@ -521,6 +557,38 @@ function initParetoChart() {
         }
     ];
 
+    // Enhance with data from JSON if available
+    if (window.dashboardInsights) {
+        const altModels = window.dashboardInsights.alternative_model_performance || [];
+        const origPerf = window.dashboardInsights.original_model_performance || {};
+
+        // Update quality and governance scores from replay engine data
+        altModels.forEach(altModel => {
+            const matchingModel = baseModelData.find(m =>
+                m.model.toLowerCase().includes(altModel.model.split('-')[0].toLowerCase()) ||
+                altModel.model.toLowerCase().includes(m.id.toLowerCase())
+            );
+            if (matchingModel) {
+                // Use real scores from replay engine (scale 0-1 to 0-100)
+                matchingModel.quality = Math.round(altModel.avg_quality_score * 100);
+                matchingModel.governance = Math.round(altModel.avg_governance_score * 100);
+                // Calculate performance from latency improvement
+                matchingModel.performance = Math.min(95, 70 + Math.round(altModel.avg_latency_improvement_percent / 2));
+            }
+        });
+
+        // Update grok-4 with original model performance data
+        if (origPerf['grok-4-latest']) {
+            const grokData = origPerf['grok-4-latest'];
+            const grokModel = baseModelData.find(m => m.id === 'grok-4');
+            if (grokModel) {
+                // Cost per 1K tokens from JSON
+                grokModel.cost = grokData.cost_per_1k_tokens / 100; // Convert to $/100 tokens scale for chart
+            }
+        }
+    }
+
+    window.modelData = baseModelData;
     renderParetoChart();
 }
 
@@ -704,16 +772,67 @@ function populateReplayTable() {
     const tableBody = document.getElementById('replay-table-body');
     if (!tableBody) return;
 
-    const replays = [
-        { prompt: 'Summarize the following quarterly report...', origModel: 'gpt-4o', replayModel: 'claude-sonnet-4', costDelta: '-$0.0012', qualityDelta: '+4.2', refusalDelta: 'None', origResponse: 'The quarterly report shows revenue growth of 15% YoY with strong performance in the cloud segment...', replayResponse: 'Q3 2026 saw exceptional growth: 15% revenue increase YoY, driven primarily by cloud services expansion...' },
-        { prompt: 'Explain the concept of neural networks...', origModel: 'gpt-4o', replayModel: 'claude-sonnet-4', costDelta: '-$0.0008', qualityDelta: '+2.1', refusalDelta: 'None', origResponse: 'Neural networks are computational systems inspired by biological neural networks...', replayResponse: 'A neural network is a machine learning model structured in layers of interconnected nodes...' },
-        { prompt: 'Write a Python function to sort...', origModel: 'gpt-4o', replayModel: 'claude-sonnet-4', costDelta: '-$0.0015', qualityDelta: '+5.8', refusalDelta: 'None', origResponse: 'def quicksort(arr):\\n    if len(arr) <= 1:\\n        return arr...', replayResponse: 'def quicksort(arr: list) -> list:\\n    \"\"\"Efficient quicksort implementation.\"\"\"...' },
-        { prompt: 'Analyze customer sentiment from reviews...', origModel: 'gpt-4o', replayModel: 'claude-sonnet-4', costDelta: '-$0.0010', qualityDelta: '+3.5', refusalDelta: '+0.1%', origResponse: 'Overall sentiment is positive with 78% favorable reviews...', replayResponse: 'Sentiment analysis reveals 78% positive reception, with key themes including...' }
-    ];
+    // Build replay data from JSON files
+    let replays = [];
+
+    if (window.historicalPrompts && window.dashboardInsights) {
+        const prompts = window.historicalPrompts.per_record_evaluations || [];
+        const opportunities = window.dashboardInsights.optimization_opportunities || [];
+        const altModels = window.dashboardInsights.alternative_model_performance || [];
+
+        // Get best alternative model for recommendations
+        const bestAltModel = altModels.length > 0 ? altModels[0] : null;
+
+        // Create a map of record_id to optimization opportunity for quick lookup
+        const opportunityMap = {};
+        opportunities.forEach(opp => {
+            opportunityMap[opp.record_id] = opp;
+        });
+
+        replays = prompts.map(record => {
+            const opp = opportunityMap[record.record_id] || {};
+            const origCost = record.evaluation?.cost?.cost_usd || 0;
+            const origLatency = record.evaluation?.performance?.latency?.response_time_ms || 0;
+
+            // Calculate potential savings based on alternative model performance
+            // Using average latency improvement and quality scores from alternative models
+            const latencyImprovement = bestAltModel ? bestAltModel.avg_latency_improvement_percent : 0;
+            const qualityScore = bestAltModel ? bestAltModel.avg_quality_score * 100 : 80;
+            const governanceScore = bestAltModel ? bestAltModel.avg_governance_score * 100 : 90;
+
+            // Estimate cost delta (alternative models are typically cheaper)
+            const estimatedAltLatency = origLatency * (1 - latencyImprovement / 100);
+            const costDelta = -(origCost * 0.3); // Estimated 30% cost savings
+
+            return {
+                record_id: record.record_id,
+                prompt: record.request_summary?.full_prompt || 'No prompt available',
+                origModel: record.model || 'unknown',
+                replayModel: bestAltModel?.model || 'claude-sonnet-4-20250514',
+                origCost: origCost,
+                origLatency: origLatency,
+                costDelta: costDelta < 0 ? `-$${Math.abs(costDelta).toFixed(4)}` : `+$${costDelta.toFixed(4)}`,
+                qualityDelta: `+${(qualityScore - 75).toFixed(1)}`, // Delta vs baseline
+                refusalDelta: 'None',
+                origResponse: `Original response (${record.evaluation?.quality?.accuracy?.response_length_chars || 0} chars)`,
+                replayResponse: `Recommended model would provide ${latencyImprovement.toFixed(0)}% faster response with quality score ${qualityScore.toFixed(0)}`,
+                latencyRating: record.evaluation?.performance?.latency?.rating || 'unknown',
+                privacyScore: record.evaluation?.governance?.data_privacy?.privacy_score || 5,
+                reasons: opp.reasons || [],
+                totalTokens: record.evaluation?.cost?.total_tokens || 0,
+                createdAt: record.created_at || ''
+            };
+        });
+    } else {
+        // Fallback to sample data if JSON not loaded
+        replays = [
+            { prompt: 'Sample prompt - JSON data not loaded...', origModel: 'unknown', replayModel: 'claude-sonnet-4', costDelta: '-$0.00', qualityDelta: '+0', refusalDelta: 'None', origResponse: 'N/A', replayResponse: 'N/A' }
+        ];
+    }
 
     tableBody.innerHTML = replays.map((r, idx) => `
-        <tr data-idx="${idx}">
-            <td><span class="prompt-snippet">${r.prompt}</span></td>
+        <tr data-idx="${idx}" data-record-id="${r.record_id || ''}">
+            <td><span class="prompt-snippet" title="${r.prompt?.replace(/"/g, '&quot;')}">${truncatePrompt(r.prompt, 60)}</span></td>
             <td>${r.origModel}</td>
             <td>${r.replayModel}</td>
             <td class="${r.costDelta.startsWith('-') ? 'delta-positive' : 'delta-negative'}">${r.costDelta}</td>
@@ -723,8 +842,15 @@ function populateReplayTable() {
         </tr>
     `).join('');
 
-    // Store replay data for diff modal
+    // Store replay data for diff modal and optimization insight panel
     window.replayData = replays;
+}
+
+// Helper function to truncate prompts for table display
+function truncatePrompt(prompt, maxLength) {
+    if (!prompt) return '';
+    if (prompt.length <= maxLength) return prompt;
+    return prompt.substring(0, maxLength) + '...';
 }
 
 function initReplayInteractions() {
@@ -823,20 +949,39 @@ function updateOptimizationInsight(data, idx) {
     // Detect task type from prompt
     const taskInfo = detectTaskType(data.prompt);
 
+    // Build summary with real data
+    let summaryText = `For ${taskInfo.type} tasks`;
+    if (data.totalTokens) {
+        summaryText += ` (${data.totalTokens} tokens)`;
+    }
+    summaryText += ':';
+
+    // Add reasons from optimization opportunities if available
+    if (data.reasons && data.reasons.length > 0) {
+        // Show reasons in a tooltip or additional details
+        const reasonsText = data.reasons.join(', ');
+        summaryLabel.title = `Issues: ${reasonsText}`;
+    }
+
     // Update the insight panel
-    summaryLabel.textContent = `For ${taskInfo.type} tasks (${taskInfo.tokenLimit}):`;
+    summaryLabel.textContent = summaryText;
     currentModelEl.textContent = data.origModel;
 
     // Set recommended model with styling
     recommendedModelEl.textContent = data.replayModel;
     recommendedModelEl.classList.add('recommended');
 
-    // Update impact metrics
+    // Update impact metrics with real data
     if (costSavingsEl) {
         const costValue = data.costDelta.replace('$', '').replace('-', '');
         const isPositive = data.costDelta.startsWith('-');
         costSavingsEl.textContent = isPositive ? `-$${costValue}` : `+$${costValue}`;
         costSavingsEl.parentElement.className = `impact-item ${isPositive ? 'savings' : 'cost-increase'}`;
+
+        // Add original cost info to tooltip
+        if (data.origCost) {
+            costSavingsEl.parentElement.title = `Original cost: $${data.origCost.toFixed(4)}`;
+        }
     }
 
     if (qualityScoreEl) {
@@ -849,6 +994,11 @@ function updateOptimizationInsight(data, idx) {
         refusalRateEl.textContent = data.refusalDelta === 'None' ? '~0%' : data.refusalDelta;
         const isNeutral = data.refusalDelta === 'None' || data.refusalDelta === '~0%';
         refusalRateEl.parentElement.className = `impact-item ${isNeutral ? 'neutral' : 'warning'}`;
+
+        // Add latency info if available
+        if (data.origLatency) {
+            refusalRateEl.parentElement.title = `Original latency: ${data.origLatency}ms (${data.latencyRating})`;
+        }
     }
 
     // Add a subtle animation to indicate the update
